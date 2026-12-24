@@ -1,0 +1,48 @@
+name: Docs
+
+# Checks the documentation in pull requests, and publishes it to GitHub Pages from master.
+#
+# Repository setup (once): Settings > Pages > Source: GitHub Actions, and
+# Settings > Environments > github-pages: allow deployments from the branch master.
+on:
+  push:
+    branches: [master]
+    paths: &paths ["docs/**", "scripts/build_docs.py", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check and build
+        run: python scripts/build_docs.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/output
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NurApi C# Samples</title>
+<meta name="description" content="Getting started with NurApi, the Nordic ID .NET library for UHF RFID readers, and its C# sample applications.">
+<link rel="alternate" type="text/markdown" href="${doc}" title="All articles (Markdown)">
+<style>
+  :root {
+    --navy: #012169; --navy-hover: #324C86; --accent: #012169; --accent-tint: #DCE9F4;
+    --bg: #f4f5f7; --surface: #ffffff; --border: #e2e4e9; --border-strong: #d0d2d8;
+    --text: #1a1a2e; --text-2: #5a5f72; --muted: #8b8fa3; --code-bg: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #8fb0e8; --accent-tint: #1c2a47;
+      --bg: #0f1420; --surface: #171d2b; --border: #273046; --border-strong: #34405a;
+      --text: #e6e9f0; --text-2: #aab1c3; --muted: #7d859a; --code-bg: #1f2737;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 15px;
+  }
+  code, pre { font-family: "Cascadia Code", Consolas, Menlo, "Liberation Mono", monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  a { color: var(--accent); }
+  .topbar {
+    background: var(--navy); color: #fff; height: 56px; padding: 0 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topbar .logo { font-weight: 700; font-size: 16px; flex: 1; }
+  .topbar a { color: #fff; text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 6px; }
+  .topbar a:hover { background: var(--navy-hover); }
+  .container { max-width: 860px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 24px 0 12px; }
+  .panel h2 { margin-top: 0; }
+  .subtitle { color: var(--text-2); margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card {
+    padding: 14px 16px; text-decoration: none; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-top: 3px solid var(--navy); border-radius: 8px;
+  }
+  .card:hover { background: var(--accent-tint); border-color: var(--border-strong); border-top-color: var(--accent); }
+  .card-title { font-weight: 600; }
+  .card-text { font-size: 13px; color: var(--text-2); }
+  .panel {
+    margin-top: 24px; padding: 20px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .panel p { margin: 0 0 10px; color: var(--text-2); }
+  pre {
+    margin: 0; padding: 12px 14px; background: var(--code-bg); border-radius: 6px;
+    overflow-x: auto; line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 10px; vertical-align: top; border-top: 1px solid var(--border); }
+  tr:first-child td { border-top: none; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  td:last-child { color: var(--text-2); }
+  @media (max-width: 600px) {
+    td { display: block; padding: 4px 0; border-top: none; }
+    tr { display: block; padding: 8px 0; border-top: 1px solid var(--border); }
+    tr:first-child { border-top: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">NurApi C# Samples</div>
+    <a href="${api_docs}/">API documentation</a>
+    <a href="${repo}">GitHub</a>
+  </div>
+  <div class="container">
+    <h1>NurApi C# Samples</h1>
+    <p class="subtitle">Set up your development environment and learn NurApi, the Nordic ID .NET library for
+      UHF RFID readers, from working sample applications.</p>
+${articles}
+
+    <div class="panel">
+      <h2>API documentation</h2>
+      <p>Classes, methods and in-depth guides for all the NurApi .NET packages are in the
+        <a href="${api_docs}/">NurApi C# API documentation</a>.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Using these docs with AI assistants</h2>
+      <p>Give your assistant these addresses, or add them to your project's <code>AGENTS.md</code>,
+        <code>CLAUDE.md</code> or <code>.github/copilot-instructions.md</code>:</p>
+      <table>
+        <tr><td>These articles</td><td><code>${pages}/${doc}</code></td></tr>
+        <tr><td>API reference</td><td><code>${api_docs}/NordicID.NurApi.Net.api.md</code></td></tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

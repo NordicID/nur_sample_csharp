@@ -15,18 +15,29 @@ The NurApi library is API framework in between your application and the physical
 - **NordicID.NurApi.SerialTransport**
 	- Multiplatform .NET Standard 2.0 library, uses System.IO.Ports assembly
 	- Provides serial port transport and discovery
+- **NordicID.NurApi.USBTransport**
+	- .NET Standard 2.0 library for Windows and Linux
+	- Provides USB transport and discovery
 - **NordicID.NurApi.SerialTransport.UWP**
 	- Library for windows UWP apps
 	- Provides serial port transport and discovery
 
 ## Documentation
-API documentation is available at [nordicid.github.io/nur_sample_csharp/](https://nordicid.github.io/nur_sample_csharp/)
+- [Getting started and sample guides](https://nordicid.github.io/nur_sample_csharp/): how to set up Visual Studio or VS Code, and how the samples work
+- [NurApi C# API documentation](https://nordicid.github.io/nurapi-md-docs/): classes, methods and in-depth guides
+
+The guides are Markdown files in [docs/articles](docs/articles). To add an article, for example for a new sample,
+add a numbered file such as `docs/articles/samples/02-my-sample.md`; it is added to the site automatically.
+To preview the site (needs Python 3.8 or newer):
+
+```
+python scripts/build_docs.py
+python -m http.server -d docs/output
+```
 
 ## Samples
 - Simple multiplatform console app
-	- [NurApiDocSample](NurApiDocSample)
-- Mobile multiplatform sample
-	- https://github.com/NordicID/rfiddemo_xamarin
+	- [csharp_dotnet_console_sample](csharp_dotnet_console_sample)
 - AvaloniaUI for FR22 (multiplatform) sample
 	- https://github.com/NordicID/fr22_samples/tree/master/5.%20AvaloniaUISample
 - BlazorServerSample for FR22 (multiplatform) sample

@@ -1,12 +1,13 @@
 ﻿using NurApiDotNet;
 using System.Diagnostics;
 
-namespace NurApiDocSample
+namespace csharp_dotnet_console_sample
 {
     /// <summary>
     /// Simple console application showing some of the basic NurApi operations.
-    /// Needs NordicID.NurApi.Net and NordicID.NurApi.SerialTransport assemblies.
-    /// If serial port support is not used, NordicID.NurApi.SerialTransport is not needed.
+    /// Needs NordicID.NurApi.Net, NordicID.NurApi.SerialTransport and NordicID.NurApi.USBTransport assemblies.
+    /// If USB support is not used, NordicID.NurApi.USBTransport is not needed.
+    /// If neither USB nor serial port support is used, NordicID.NurApi.SerialTransport is not needed either.
     /// </summary>
     internal class App
     {
@@ -16,9 +17,11 @@ namespace NurApiDocSample
         private NurApi mNurApi;
 
         /// <summary>
-        /// List of discovered devices
+        /// List of discovered devices. Index is the device number shown to the user minus one.
+        /// Entry is set to null when the device disappears, so that numbers of the other devices do not change.
+        /// NOTE: Access must be locked, discovery callbacks are called from multiple tasks.
         /// </summary>
-        private List<Uri> mDiscoveredDevices = new List<Uri>();
+        private readonly List<Uri?> mDiscoveredDevices = new List<Uri?>();
 
         /// <summary>
         /// Set in ConnectionStatusEvent when connection status is changed to connected
@@ -26,6 +29,16 @@ namespace NurApiDocSample
         private AutoResetEvent mConnectedEvent = new AutoResetEvent(false);
 
         private int mConnectTimeout = 10000;
+
+        /// <summary>
+        /// Lock for starting and stopping inventory stream
+        /// </summary>
+        private readonly object mStreamLock = new object();
+
+        /// <summary>
+        /// True when user wants inventory stream to be running. Access must be locked with mStreamLock.
+        /// </summary>
+        private bool mStreamRunning = false;
 
         internal App()
         {
@@ -98,14 +111,21 @@ namespace NurApiDocSample
             if (e.data.stopped)
             {
                 Task.Run(() => {
-                    try
+                    lock (mStreamLock)
                     {
-                        // Restart inventory stream
-                        mNurApi.StartInventoryStream();
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Failed to restart inventory stream: " + ex.Message);
+                        // Do not restart if user has stopped the stream
+                        if (!mStreamRunning)
+                            return;
+
+                        try
+                        {
+                            // Restart inventory stream
+                            mNurApi.StartInventoryStream();
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Failed to restart inventory stream: {ex.Message}");
+                        }
                     }
                 });
             }
@@ -127,17 +147,17 @@ namespace NurApiDocSample
         }
 
         /// <summary>
-        /// Helper function to read integer from console input
+        /// Helper function to read optional integer from console input.
+        /// Returns null if user just hits enter.
         /// </summary>
-        private int ConsoleReadInt()
+        private int? ConsoleReadOptionalInt(int min, int max)
         {
             string? line = Console.ReadLine();
             if (string.IsNullOrEmpty(line))
-                throw new Exception("No value provided");
+                return null;
 
-            int res;
-            if (!int.TryParse(line, out res))
-                throw new Exception("Invalid number provided");
+            if (!int.TryParse(line, out int res) || res < min || res > max)
+                throw new Exception($"Invalid number provided, valid range is {min}-{max}");
             return res;
         }
 
@@ -191,26 +211,31 @@ namespace NurApiDocSample
 
         /// <summary>
         /// Called by NurDeviceDiscovery when device has appeared or disappeared.
-        /// NOTE: Care must be takes here, each callback call is called own task. Carefully handle multithreading access here.
+        /// NOTE: Care must be taken here, each callback is called in its own task. Carefully handle multithreading access here.
         /// </summary>
         void DeviceDiscoveryCallback(object sender, NurDeviceDiscoveryEventArgs args)
         {
-            if (args.Visible)
-            {
-                // Device appeared
+            var address = args.Uri.GetAddress();
 
-                // Lock access to mDiscoveredDevices, since this callback may be called simultaneously from multiple tasks
-                lock (mDiscoveredDevices)
-                {
-                    // Add discovered device Uri to list
-                    mDiscoveredDevices.Add(args.Uri);
-                    Console.WriteLine($"{mDiscoveredDevices.Count}) {args.Uri.GetAddress()}");
-                }
-            }
-            else
+            // Lock access to mDiscoveredDevices, since this callback may be called simultaneously from multiple tasks
+            lock (mDiscoveredDevices)
             {
-                // Device disappeared
-                Console.WriteLine($"* {args.Uri.GetAddress()} disappeared!");
+                int idx = mDiscoveredDevices.FindIndex(uri => uri?.GetAddress() == address);
+                if (args.Visible)
+                {
+                    // Device appeared, add Uri to list if not there already
+                    if (idx < 0)
+                    {
+                        mDiscoveredDevices.Add(args.Uri);
+                        Console.WriteLine($"{mDiscoveredDevices.Count}) {address}");
+                    }
+                }
+                else if (idx >= 0)
+                {
+                    // Device disappeared, it can't be selected anymore
+                    mDiscoveredDevices[idx] = null;
+                    Console.WriteLine($"* {idx + 1}) {address} disappeared!");
+                }
             }
         }
 
@@ -219,45 +244,69 @@ namespace NurApiDocSample
         /// </summary>
         private void DiscoverDevices()
         {
-            int idx = -1;
-            bool skipConnect = false;
+            int? number;
 
             // Clear discovered devices list
-            mDiscoveredDevices.Clear();
-            
+            lock (mDiscoveredDevices)
+            {
+                mDiscoveredDevices.Clear();
+            }
+
             // Set false to enable 'mdns://' reports instead of 'tcp://'
             // NurDeviceDiscovery_Mdns.ReportTcpUri = false;
 
             // Start discovering devices
             NurDeviceDiscovery.Start(DeviceDiscoveryCallback);
 
-            Console.WriteLine("Discovering devices.");
-            Console.WriteLine("Enter device number to connect or hit enter to continue without connecting");
-
-            // Wait for console input
             try
             {
-                idx = ConsoleReadInt() - 1;
-            } catch {
-                // If no number given, do not connect
-                skipConnect = true;
+                Console.WriteLine("Discovering devices.");
+                Console.WriteLine("Enter device number to connect or hit enter to continue without connecting");
+
+                // Wait for console input
+                number = ConsoleReadOptionalInt(1, int.MaxValue);
+            }
+            finally
+            {
+                // Stop discovering devices
+                NurDeviceDiscovery.Stop(DeviceDiscoveryCallback);
             }
 
-            // Stop discovering devices
-            NurDeviceDiscovery.Stop(DeviceDiscoveryCallback);
+            Uri? selectedUri = null;
+            lock (mDiscoveredDevices)
+            {
+                Console.WriteLine($"Discovered {mDiscoveredDevices.Count(uri => uri != null)} devices");
 
-            Console.WriteLine($"Discovered {mDiscoveredDevices.Count} devices");
+                if (number <= mDiscoveredDevices.Count)
+                    selectedUri = mDiscoveredDevices[number.Value - 1];
+            }
 
-            if (skipConnect)
+            // If no number given, do not connect
+            if (number == null)
                 return;
 
-            if (idx < 0 || idx >= mDiscoveredDevices.Count)
+            if (selectedUri == null)
                 throw new Exception("Device with provided number not available");
 
-            Console.WriteLine($"Start connecting to {mDiscoveredDevices[idx].GetAddress()}");
+            Console.WriteLine($"Start connecting to {selectedUri.GetAddress()}");
 
             // Attempt to connect to discovered device
-            mNurApi.Connect(mDiscoveredDevices[idx]);
+            ConnectAndWait(() => mNurApi.Connect(selectedUri));
+        }
+
+        /// <summary>
+        /// Helper function to start connecting and wait until connection is established
+        /// </summary>
+        private void ConnectAndWait(Action connect)
+        {
+            // Close existing connection, if any
+            if (mNurApi.ConnectionStatus != NurTransportStatus.Disconnected)
+                mNurApi.Disconnect();
+
+            // Clear possible leftover signal from earlier connection
+            mConnectedEvent.Reset();
+
+            connect();
 
             // Wait 'mConnectTimeout' for connection to establish
             if (!mConnectedEvent.WaitOne(mConnectTimeout))
@@ -280,14 +329,7 @@ namespace NurApiDocSample
                  throw new Exception("No uri provided");
                 
             // Attempt to connect provided uri
-            mNurApi.Connect(uriString);
-
-            // Wait 'mConnectTimeout' for connection to establish
-            if (!mConnectedEvent.WaitOne(mConnectTimeout))
-            {
-                mNurApi.Disconnect();
-                throw new Exception($"Could not connect to device in {mConnectTimeout} ms");
-            }
+            ConnectAndWait(() => mNurApi.Connect(uriString));
         }
 
         /// <summary>
@@ -307,7 +349,7 @@ namespace NurApiDocSample
             var tag = FindNearestTag();            
 
             // Wait console input for new EPC
-            Console.WriteLine("Enter new EPC (hex string, word boundary)");
+            Console.WriteLine("Enter new EPC (hex string, word boundary) or hit enter to cancel");
             var line = Console.ReadLine();
             if (string.IsNullOrEmpty(line))
                 return;
@@ -329,7 +371,7 @@ namespace NurApiDocSample
         }
 
         /// <summary>
-        /// Example how to read 4 words from begining of the TID bank.
+        /// Example how to read 4 words from beginning of the TID bank.
         /// </summary>
         private void ReadTIDMemory()
         {
@@ -355,7 +397,7 @@ namespace NurApiDocSample
         /// Example how to configure inventory read (IR).
         /// Inventory read will read specified tag content during inventory round
         /// and report data with tag buffer.
-        /// This example configures IR to read 4 words from begining of the TID bank.
+        /// This example configures IR to read 4 words from beginning of the TID bank.
         /// 
         /// NOTE: Inventory read will slow down inventory a lot, use only when needed
         /// </summary>
@@ -399,7 +441,7 @@ namespace NurApiDocSample
         /// <summary>
         /// Example how to use inventory stream for inventorying tag population.
         /// 
-        /// Inventory stream runs asynchronously in the RFID reader, thus no other commands should sent 
+        /// Inventory stream runs asynchronously in the RFID reader, thus no other commands should be sent 
         /// to reader while stream is enabled.
         /// 
         /// Inventory stream is usually used to do mass inventory.
@@ -412,20 +454,33 @@ namespace NurApiDocSample
             Console.WriteLine("Running inventory stream. Hit enter to stop");
 
             // Start inventory stream on RFID module
-            mNurApi.StartInventoryStream();
+            lock (mStreamLock)
+            {
+                mNurApi.StartInventoryStream();
+                mStreamRunning = true;
+            }
 
             // Wait for any console input
             Console.ReadLine();
 
-            // Stop inventory stream
-            mNurApi.StopInventoryStream();
+            // Stop inventory stream. Clear the flag first, so that the
+            // event handler does not restart the stream after this.
+            lock (mStreamLock)
+            {
+                mStreamRunning = false;
+                mNurApi.StopInventoryStream();
+            }
             Console.WriteLine("Inventory stream stopped");
 
             // Get NurApi tag storage, this is already filled during inventory stream
             var tagStorage = mNurApi.GetTagStorage();
 
-            // Print out tag storage content
-            PrintTagStorage(tagStorage);
+            // Print out tag storage content.
+            // Lock access, since last stream events may still be under processing
+            lock (tagStorage)
+            {
+                PrintTagStorage(tagStorage);
+            }
         }
 
         /// <summary>
@@ -452,7 +507,7 @@ namespace NurApiDocSample
         }
 
         /// <summary>
-        /// Example of settings reader settings
+        /// Example of changing reader settings
         /// </summary>
         private void ReaderSettings()
         {
@@ -461,24 +516,24 @@ namespace NurApiDocSample
             Console.WriteLine($"InventorySession: {mNurApi.InventorySession}");
             Console.WriteLine();
             Console.WriteLine($"Set new InventoryQ (0-15) setting or hit enter to leave as is");
-            try
+            int? q = ConsoleReadOptionalInt(0, 15);
+            if (q != null)
             {
-                mNurApi.InventoryQ = ConsoleReadInt();
+                mNurApi.InventoryQ = q.Value;
                 Console.WriteLine($"New InventoryQ: {mNurApi.InventoryQ}");
             }
-            catch { }
 
             Console.WriteLine($"Set new InventorySession (0-3) setting or hit enter to leave as is");
-            try
+            int? session = ConsoleReadOptionalInt(0, 3);
+            if (session != null)
             {
-                mNurApi.InventorySession = ConsoleReadInt();
+                mNurApi.InventorySession = session.Value;
                 Console.WriteLine($"New InventorySession: {mNurApi.InventorySession}");
             }
-            catch { }
         }
 
         /// <summary>
-        /// Example od getting connected reader information
+        /// Example of getting connected reader information
         /// </summary>
         private void ReaderInfo()
         {
@@ -541,10 +596,15 @@ namespace NurApiDocSample
                 {
                     // Wait for input
                     var line = Console.ReadLine();
-                    if (!string.IsNullOrEmpty(line))
+                    if (line == null)
+                    {
+                        // End of input (e.g. stdin closed), no more commands can be received
+                        exitApp = true;
+                    }
+                    else if (line.Length > 0)
                     {
                         // Get first char
-                        var key = line?[0];
+                        var key = line[0];
 
                         // Attempt to run op
                         foreach (var op in operations)
@@ -562,7 +622,7 @@ namespace NurApiDocSample
                 } 
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Exception occured: {ex.Message}");
+                    Console.WriteLine($"Exception occurred: {ex.Message}");
                 }
             }
 
@@ -579,6 +639,11 @@ namespace NurApiDocSample
             // NOTE: Needs NordicID.NurApi.SerialTransport reference
             // If serial port support is not needed, you can comment this line
             NurApiDotNet.SerialTransport.Support.Init();
+
+            // Add USB support (Windows and Linux).
+            // NOTE: Needs NordicID.NurApi.USBTransport reference
+            // If USB support is not needed, you can comment this line
+            NordicID.NurApi.USBTransport.Support.Init();
 
             Console.WriteLine($"NurApi version {NurApi.FileVersion}");
 

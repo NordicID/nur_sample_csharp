@@ -65,6 +65,10 @@ public sealed class InventoryService
     /// </summary>
     public void Stop()
     {
+        if (_session.Status.State != ReaderState.Connected)
+        {
+            return; // the inventory ended with the connection
+        }
         Execute("The inventory did not stop", api =>
         {
             if (!_running)

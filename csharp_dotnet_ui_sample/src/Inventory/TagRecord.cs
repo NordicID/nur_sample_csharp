@@ -15,6 +15,11 @@ public sealed record TagRecord
     public required string Data { get; init; }
 
     /// <summary>
+    /// What the tag has sent besides its EPC. Usually it is only the TID or only the data.
+    /// </summary>
+    public string TidAndData => $"{Identity.Tid} {Data}".Trim();
+
+    /// <summary>
     /// The signal strength of the last read, in dBm.
     /// </summary>
     public required int Rssi { get; init; }
@@ -29,6 +34,11 @@ public sealed record TagRecord
     public required int Reads { get; init; }
     public required string Antenna { get; init; }
     public required DateTime LastSeenUtc { get; init; }
+
+    /// <summary>
+    /// When the tag was read last, in the time zone of the user.
+    /// </summary>
+    public DateTime LastSeen => LastSeenUtc.ToLocalTime();
 
     public static TagRecord First(TagIdentity identity, NurApi.Tag tag, DateTime utcNow)
     {

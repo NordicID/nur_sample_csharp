@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:inventory="using:csharp_dotnet_ui_sample.Inventory"
+        x:Class="csharp_dotnet_ui_sample.Views.TagWindow"
+        x:DataType="inventory:TagRecord"
+        Title="{Binding Identity.Epc, StringFormat='Tag {0}'}"
+        Icon="/Assets/icon.ico"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="16" Spacing="16">
+        <HeaderedContentControl Classes="card" Header="Identity">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0" Classes="help" Text="EPC" />
+                <SelectableTextBlock Grid.Row="0" Grid.Column="1" Classes="mono" Text="{Binding Identity.Epc}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Classes="help" Text="PC" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono" Text="{Binding Identity.Pc, StringFormat=X4}" />
+                <TextBlock Grid.Row="2" Classes="help" Text="TID or data" />
+                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Classes="mono" Text="{Binding TidAndData}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="3" Classes="help" Text="RSSI" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Rssi, StringFormat='{}{0} dBm'}" />
+                <TextBlock Grid.Row="4" Classes="help" Text="RSSI average, min, max" />
+                <TextBlock Grid.Row="4" Grid.Column="1">
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="{}{0:F0}, {1}, {2} dBm">
+                            <Binding Path="AverageRssi" />
+                            <Binding Path="MinRssi" />
+                            <Binding Path="MaxRssi" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock Grid.Row="5" Classes="help" Text="Reads" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Reads}" />
+                <TextBlock Grid.Row="6" Classes="help" Text="Antenna" />
+                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Antenna}" />
+                <TextBlock Grid.Row="7" Classes="help" Text="Last seen" />
+                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding LastSeen, StringFormat=HH:mm:ss.f}" />
+            </Grid>
+        </HeaderedContentControl>
+        <Button Name="CloseButton" Content="Close" IsCancel="True" HorizontalAlignment="Right" />
+    </StackPanel>
+</Window>

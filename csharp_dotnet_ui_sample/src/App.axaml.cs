@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using csharp_dotnet_ui_sample.Inventory;
 using csharp_dotnet_ui_sample.Reader;
 using csharp_dotnet_ui_sample.ViewModels;
 using csharp_dotnet_ui_sample.Views;
@@ -27,7 +28,14 @@ public class App : Application
 
             var session = new ReaderSession();
             var discovery = new ReaderDiscovery();
-            desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel(session, discovery) };
+            var inventoryModel = new InventoryModel();
+            var inventoryService = new InventoryService(session, inventoryModel);
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new MainWindowViewModel(
+                    new SidebarViewModel(session, discovery),
+                    new InventoryViewModel(session, inventoryModel, inventoryService))
+            };
             desktop.Exit += (_, _) =>
             {
                 discovery.Stop();

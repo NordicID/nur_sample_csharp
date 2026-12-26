@@ -6,9 +6,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Styles.Resources>
-        <!-- These two replace values of the Fluent theme, so they must have its names. -->
+        <!-- These replace values of the Fluent theme, so they must have its names. -->
         <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
         <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+        <Thickness x:Key="DataGridTextColumnCellTextBlockMargin">8,0,4,0</Thickness>
+        <x:Double x:Key="DataGridSortIconMinWidth">16</x:Double>
 
         <!-- The first font that the computer has is used: Windows, then Linux. -->
         <FontFamily x:Key="TextFont">Segoe UI, Noto Sans, DejaVu Sans, sans-serif</FontFamily>
@@ -45,7 +47,7 @@
         <Setter Property="Foreground" Value="{DynamicResource DangerSoftFg}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style Selector="TextBlock.mono, TextBox.mono">
+    <Style Selector="TextBlock.mono, SelectableTextBlock.mono, TextBox.mono">
         <Setter Property="TextElement.FontFamily" Value="{StaticResource MonoFont}" />
     </Style>
 
@@ -214,6 +216,39 @@
     </Style>
     <Style Selector="ComboBox:disabled /template/ ContentControl#ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource FgPrimary}" />
+    </Style>
+
+    <!-- Tables -->
+
+    <Style Selector="DataGrid">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderSubtle}" />
+        <Setter Property="RowHeight" Value="28" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource FgSecondary}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <Style Selector="DataGridCell">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="DataGridRow">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle, DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle, DataGridRow:selected:focus /template/ Rectangle#BackgroundRectangle, DataGridRow:selected:pointerover:focus /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource BradyNavyTint}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ProgressBar">
+        <Setter Property="Background" Value="{DynamicResource BorderSubtle}" />
+        <Setter Property="Foreground" Value="{DynamicResource BradyNavy}" />
     </Style>
 
     <!-- Tabs: a white row with a navy line under the selected tab -->

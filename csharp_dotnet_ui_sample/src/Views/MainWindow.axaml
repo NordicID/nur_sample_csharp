@@ -56,8 +56,7 @@
         <!-- Tabs -->
         <TabControl>
             <TabItem Header="Inventory">
-                <TextBlock Classes="help" Text="Connect a reader to read tags."
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <views:InventoryView DataContext="{Binding Inventory}" />
             </TabItem>
             <TabItem Header="Diagnostics">
                 <TextBlock Classes="help" Text="Connect a reader to see its diagnostics."

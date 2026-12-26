@@ -20,6 +20,7 @@
             </FluentTheme.Palettes>
         </FluentTheme>
         <!-- After the Fluent theme, because the last one wins. -->
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
         <StyleInclude Source="/Styles/Controls.axaml" />
     </Application.Styles>
 </Application>

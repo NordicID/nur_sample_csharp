@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using NurApiDotNet;
 
 namespace csharp_dotnet_ui_sample.Inventory;
@@ -6,7 +5,7 @@ namespace csharp_dotnet_ui_sample.Inventory;
 /// <summary>
 /// Limits the inventory to some of the tags, by the content of their memory.
 /// </summary>
-public sealed partial record TagFilter
+public sealed record TagFilter
 {
     /// <summary>
     /// Where the EPC starts in its bank, in bits. A checksum and the PC are before it.
@@ -15,6 +14,11 @@ public sealed partial record TagFilter
 
     private const int BitsPerDigit = 4;
 
+    /// <summary>
+    /// The reader takes at most 255 bits, which is 63 whole digits.
+    /// </summary>
+    private const int MaxDigits = 63;
+
     /// <param name="mode">What happens to the tags that match.</param>
     /// <param name="bank">One of the NurApi.BANK values, but not the bank of the passwords.</param>
     /// <param name="address">Where the mask starts in the bank, in bits. See also <see cref="EpcStartBit"/>.</param>
@@ -22,9 +26,9 @@ public sealed partial record TagFilter
     /// <exception cref="FormatException">The mask is not valid. The message is for the user.</exception>
     public TagFilter(TagFilterMode mode, int bank, int address, string mask)
     {
-        if (!ValidMask().IsMatch(mask))
+        if (mask.Length is 0 or > MaxDigits || !mask.All(char.IsAsciiHexDigit))
         {
-            throw new FormatException("The mask of a filter must have 1 to 63 hexadecimal digits.");
+            throw new FormatException($"The mask of a filter must have 1 to {MaxDigits} hexadecimal digits.");
         }
         Mode = mode;
         Bank = bank;
@@ -70,10 +74,4 @@ public sealed partial record TagFilter
             maskData = Convert.FromHexString(Mask.Length % 2 == 0 ? Mask : Mask + "0")
         };
     }
-
-    /// <summary>
-    /// The reader takes at most 255 bits, which is 63 whole digits.
-    /// </summary>
-    [GeneratedRegex(@"\A[0-9A-Fa-f]{1,63}\z")]
-    private static partial Regex ValidMask();
 }

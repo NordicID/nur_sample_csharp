@@ -10,15 +10,15 @@
             <HeaderedContentControl Classes="field" Header="Tags that answer">
                 <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.InventoryModes}" SelectedValue="{Binding InventoryMode}" Width="170" />
             </HeaderedContentControl>
-            <CheckBox Content="TagFocus" IsChecked="{Binding TagFocus}" VerticalAlignment="Bottom" />
-            <CheckBox Content="FastID" IsChecked="{Binding FastId}" VerticalAlignment="Bottom" />
-            <CheckBox Content="Power boost" IsChecked="{Binding PowerBoost}" VerticalAlignment="Bottom" />
-            <CheckBox Content="Accept CRC5 and CRC5+" IsChecked="{Binding AcceptCrc5}" VerticalAlignment="Bottom" />
-            <CheckBox Name="ProtectedModeBox" Content="Protected mode" IsChecked="{Binding ProtectedMode}" VerticalAlignment="Bottom" />
+            <CheckBox Content="TagFocus" IsChecked="{Binding TagFocus}" />
+            <CheckBox Content="FastID" IsChecked="{Binding FastId}" />
+            <CheckBox Content="Power boost" IsChecked="{Binding PowerBoost}" />
+            <CheckBox Content="Accept CRC5 and CRC5+" IsChecked="{Binding AcceptCrc5}" />
+            <CheckBox Name="ProtectedModeBox" Content="Protected mode" IsChecked="{Binding ProtectedMode}" />
             <HeaderedContentControl Classes="field" Header="PIN (hexadecimal)" IsVisible="{Binding #ProtectedModeBox.IsChecked}">
                 <TextBox Classes="mono" Text="{Binding Pin}" PasswordChar="•" MaxLength="8" Width="110" />
             </HeaderedContentControl>
-            <CheckBox Name="ScanIdBox" Content="ScanID" IsChecked="{Binding ScanId}" VerticalAlignment="Bottom" />
+            <CheckBox Name="ScanIdBox" Content="ScanID" IsChecked="{Binding ScanId}" />
         </WrapPanel>
         <WrapPanel Classes="page" IsVisible="{Binding #ScanIdBox.IsChecked}">
             <HeaderedContentControl Classes="field" Header="Code">

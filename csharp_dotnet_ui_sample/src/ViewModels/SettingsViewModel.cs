@@ -41,13 +41,20 @@ public partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanChange))]
     private partial bool IsInventoryRunning { get; set; }
 
+    /// <summary>
+    /// True while a command runs. The pages must not change then, because the command reads them.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChange))]
+    private partial bool IsBusy { get; set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsPages))]
     public partial bool IsOpen { get; private set; }
 
     public bool ShowsPages => IsOpen && Form != null;
 
-    public bool CanChange => Form != null && !IsInventoryRunning;
+    public bool CanChange => Form != null && !IsInventoryRunning && !IsBusy;
 
     /// <summary>
     /// What the last command did, as a text for the user, or null.
@@ -81,10 +88,21 @@ public partial class SettingsViewModel : ObservableObject
         {
             Message = null;
             Problem = e.Message;
-            return; // the pages keep what the user has typed
+            return;
         }
-        await RunAsync(form.Write, "Settings applied. They last until the reader restarts.",
-            "The reader did not accept all settings. Check the values.");
+        SettingsForm? applied = null;
+        // If this fails, the pages keep what the user has typed, so that it can be corrected.
+        if (await RunAsync(
+            api =>
+            {
+                form.Write(api);
+                applied = SettingsForm.Read(api); // the reader can have changed a value to one that it supports
+            },
+            "Settings applied. They last until the reader restarts.",
+            "The reader did not accept all settings. Check the values."))
+        {
+            Form = applied;
+        }
     }
 
     [RelayCommand]
@@ -96,9 +114,8 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task ResetToFactoryAsync()
     {
-        await RunAsync(api => api.FactoryReset(FactoryResetCode), "The reader has its default settings.",
-            "The factory reset failed. Try again.");
-        if (Problem == null)
+        if (await RunAsync(api => api.FactoryReset(FactoryResetCode), "The reader has its default settings.",
+            "The factory reset failed. Try again."))
         {
             // NurApi has copies of some of the old settings. It forgets them only when the connection ends.
             _session.Connect(_session.Status.Address!);
@@ -113,39 +130,50 @@ public partial class SettingsViewModel : ObservableObject
             return;
         }
         Form = null;
-        if (status.State == ReaderState.Disconnected)
+        if (status.State != ReaderState.Connecting) // the factory reset connects again, and its message must stay
         {
-            Message = Problem = null;
+            Message = null;
         }
     }
 
     private async Task LoadAsync()
     {
+        Problem = null;
         try
         {
             Form = await _session.RunAsync(SettingsForm.Read);
         }
         catch (Exception e)
         {
-            Problem = $"Reading the settings failed. Disconnect and connect again. {ReaderError.Describe(e)}";
+            if (_session.Status.State == ReaderState.Connected) // otherwise the sidebar tells what has happened
+            {
+                Problem = $"Reading the settings failed. Disconnect and connect again. {ReaderError.Describe(e)}";
+            }
         }
     }
 
     /// <summary>
-    /// Runs a command that changes the settings, and then shows what the reader uses.
+    /// Runs a command that changes the reader, and tells the user the result.
     /// </summary>
-    private async Task RunAsync(Action<NurApi> command, string success, string failure)
+    /// <returns>True if it succeeded.</returns>
+    private async Task<bool> RunAsync(Action<NurApi> command, string success, string failure)
     {
         Message = Problem = null;
+        IsBusy = true;
         try
         {
             await _session.RunAsync(command);
             Message = success;
+            return true;
         }
         catch (Exception e)
         {
             Problem = $"{failure} {ReaderError.Describe(e)}";
+            return false;
         }
-        await LoadAsync();
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }

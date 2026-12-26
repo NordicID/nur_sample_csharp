@@ -20,6 +20,10 @@
                 <TextBlock Classes="help" Text="{Binding Filters.Summary}" VerticalAlignment="Center" />
             </StackPanel>
 
+            <!-- Visible also without the pages, because reading them can fail -->
+            <TextBlock DockPanel.Dock="Bottom" Classes="problem" Text="{Binding Problem}" Margin="12,0,12,12"
+                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
             <!-- Buttons -->
             <DockPanel DockPanel.Dock="Bottom" Margin="12,0,12,12" HorizontalSpacing="12"
                        IsVisible="{Binding ShowsPages}">
@@ -43,10 +47,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <Panel>
-                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <TextBlock Classes="problem" Text="{Binding Problem}" VerticalAlignment="Center" />
-                </Panel>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </DockPanel>
 
             <!-- Pages -->
@@ -87,7 +88,7 @@
                 </TabItem>
                 <TabItem Header="Inventory read" IsVisible="{Binding Form.InventoryRead, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <WrapPanel Classes="page" DataContext="{Binding Form.InventoryRead}">
-                        <CheckBox Name="ReadBox" Content="Read tag memory during the inventory" IsChecked="{Binding Active}" VerticalAlignment="Bottom" />
+                        <CheckBox Name="ReadBox" Content="Read tag memory during the inventory" IsChecked="{Binding Active}" />
                         <HeaderedContentControl Classes="field" Header="Bank" IsEnabled="{Binding #ReadBox.IsChecked}">
                             <views:ChoiceBox ItemsSource="{x:Static vm:Choice.MemoryBanks}" SelectedValue="{Binding Bank}" Width="100" />
                         </HeaderedContentControl>

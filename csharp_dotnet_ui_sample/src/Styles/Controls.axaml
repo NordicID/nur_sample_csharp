@@ -187,7 +187,7 @@
 
     <!-- Text fields, lists and check boxes -->
 
-    <Style Selector="TextBox, ComboBox">
+    <Style Selector="TextBox, ComboBox, NumericUpDown">
         <Setter Property="Background" Value="{DynamicResource Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
     </Style>
@@ -223,8 +223,6 @@
     </Style>
 
     <Style Selector="NumericUpDown">
-        <Setter Property="Background" Value="{DynamicResource Surface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
         <Setter Property="FormatString" Value="0" />
         <Setter Property="Width" Value="110" />
     </Style>
@@ -250,6 +248,9 @@
     <Style Selector="WrapPanel.page">
         <Setter Property="ItemSpacing" Value="12" />
         <Setter Property="LineSpacing" Value="12" />
+    </Style>
+    <Style Selector="WrapPanel.page > CheckBox">
+        <Setter Property="VerticalAlignment" Value="Bottom" />
     </Style>
 
     <!-- Tables -->

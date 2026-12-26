@@ -1,0 +1,185 @@
+using NurApiDotNet;
+
+namespace csharp_dotnet_ui_sample.Reader;
+
+/// <summary>
+/// Owns the connection to the reader. All commands to the reader go through this class.
+/// </summary>
+/// <remarks>
+/// A NurApi command blocks until the reader answers, so it must not run on the thread of the user interface.
+/// This class runs the commands on background threads, one at a time and in the order in which they were given.
+/// Its methods return at once and can be called from any thread.
+/// </remarks>
+public sealed class ReaderSession : IDisposable
+{
+    private const string ConnectionLost = "The connection to the reader was lost.";
+    private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(10);
+
+    private readonly NurApi _api = new();
+    /// <summary>
+    /// Runs one task at a time. Only its tasks change the fields below.
+    /// </summary>
+    private readonly TaskFactory _worker = new(new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler);
+    private readonly Timer _pingTimer;
+    private volatile ReaderStatus _status = new(ReaderState.Disconnected);
+    private bool _reconnectAutomatically = true;
+
+    public ReaderSession()
+    {
+        // NurApi calls this on a thread of its own, which must not send commands or wait. The event can also be late,
+        // so it only starts a check of how things are now.
+        _api.ConnectionStatusEvent += (_, _) => _worker.StartNew(CheckConnection);
+        _pingTimer = new Timer(_ => _worker.StartNew(Ping), null, PingInterval, PingInterval);
+    }
+
+    /// <summary>
+    /// Tells that <see cref="Status"/> has changed. It is raised on a background thread.
+    /// </summary>
+    public event Action<ReaderStatus>? StatusChanged;
+
+    public ReaderStatus Status => _status;
+
+    /// <summary>
+    /// Connects to a reader. If another one is connected, that connection is closed first. The result comes with
+    /// <see cref="StatusChanged"/>.
+    /// </summary>
+    public void Connect(ReaderAddress address)
+    {
+        _worker.StartNew(() =>
+        {
+            Publish(new ReaderStatus(ReaderState.Connecting, address));
+            // Without AutoReconnect, NurApi waits here for the connection and gives up after about 10 seconds.
+            // With it, NurApi would return at once and try for ever, also if the address is wrong.
+            _api.AutoReconnect = false;
+            try
+            {
+                _api.Connect(address.Uri);
+                Publish(new ReaderStatus(ReaderState.Connected, address));
+            }
+            catch (NurApiException)
+            {
+                Publish(new ReaderStatus(ReaderState.Disconnected, address, "Connecting failed. Check that the reader"
+                    + " is on, that the address is correct and that no other program uses the reader."));
+            }
+        });
+    }
+
+    public void Disconnect()
+    {
+        StopConnecting();
+        _worker.StartNew(() =>
+        {
+            _api.Disconnect(); // also stops the streams of the reader
+            Publish(new ReaderStatus(ReaderState.Disconnected, _status.Address));
+        });
+    }
+
+    /// <summary>
+    /// Selects if a lost connection is opened again. Switching it off also ends the attempts that are going on.
+    /// </summary>
+    public void SetReconnectAutomatically(bool enabled)
+    {
+        _worker.StartNew(() =>
+        {
+            _reconnectAutomatically = enabled;
+            if (!enabled && _status.State == ReaderState.Reconnecting)
+            {
+                HandleLostConnection();
+            }
+        });
+    }
+
+    /// <summary>
+    /// Runs a command for the connected reader and returns its result.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No reader is connected.</exception>
+    /// <exception cref="NurApiException">The reader did not accept the command or did not answer. If the connection
+    /// breaks, the exception can also be one of the port or the socket.</exception>
+    public Task<T> RunAsync<T>(Func<NurApi, T> command)
+    {
+        return _worker.StartNew(() => _status.State == ReaderState.Connected
+            ? command(_api)
+            : throw new InvalidOperationException("No reader is connected."));
+    }
+
+    /// <summary>
+    /// Disconnects and ends the threads of NurApi. Waits until that is done.
+    /// </summary>
+    public void Dispose()
+    {
+        _pingTimer.Dispose();
+        StopConnecting();
+        _worker.StartNew(() =>
+        {
+            _status = new ReaderStatus(ReaderState.Disconnected);
+            _api.Dispose();
+        }).Wait();
+    }
+
+    /// <summary>
+    /// Ends an attempt to connect, for which the worker could wait for 10 seconds. This is the only use of NurApi
+    /// outside the worker.
+    /// </summary>
+    private void StopConnecting()
+    {
+        if (_status.State == ReaderState.Connecting)
+        {
+            _api.Disconnect();
+        }
+    }
+
+    private void CheckConnection()
+    {
+        if (_status.State == ReaderState.Connected && !_api.IsConnected())
+        {
+            HandleLostConnection();
+        }
+        else if (_status.State == ReaderState.Reconnecting && _api.IsConnected())
+        {
+            _api.AutoReconnect = false;
+            Publish(new ReaderStatus(ReaderState.Connected, _status.Address));
+        }
+    }
+
+    /// <summary>
+    /// NurApi does not notice a network that has stopped working, for example when a cable is pulled out. Only a
+    /// command does.
+    /// </summary>
+    private void Ping()
+    {
+        if (_status.State != ReaderState.Connected)
+        {
+            return;
+        }
+        try
+        {
+            _api.Ping();
+        }
+        catch (Exception) // NurApi passes on the exceptions of a port or a socket as they are
+        {
+            HandleLostConnection();
+        }
+    }
+
+    private void HandleLostConnection()
+    {
+        _api.Disconnect(); // NurApi can still think that it is connected
+        if (_reconnectAutomatically)
+        {
+            Publish(new ReaderStatus(ReaderState.Reconnecting, _status.Address, ConnectionLost));
+            // Now NurApi returns at once, and tries until it succeeds or Disconnect() is called.
+            _api.AutoReconnect = true;
+            _api.Connect();
+        }
+        else
+        {
+            Publish(new ReaderStatus(ReaderState.Disconnected, _status.Address, ConnectionLost));
+        }
+    }
+
+    private void Publish(ReaderStatus status)
+    {
+        _status = status;
+        StatusChanged?.Invoke(status);
+    }
+}

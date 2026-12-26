@@ -1,0 +1,20 @@
+namespace csharp_dotnet_ui_sample.Reader;
+
+/// <summary>
+/// The steps of a connection.
+/// </summary>
+public enum ReaderState
+{
+    Disconnected,
+    Connecting,
+    Connected,
+    Reconnecting
+}
+
+/// <summary>
+/// What is known about the connection at one moment.
+/// </summary>
+/// <param name="State">The step of the connection.</param>
+/// <param name="Address">The reader that was connected last, or null if there has not been any.</param>
+/// <param name="Problem">What went wrong, as a text for the user, or null.</param>
+public sealed record ReaderStatus(ReaderState State, ReaderAddress? Address = null, string? Problem = null);

@@ -50,6 +50,9 @@
                 <TabItem Header="Identity">
                     <views:TagIdentityView DataContext="{Binding Identity}" />
                 </TabItem>
+                <TabItem Header="Memory">
+                    <views:TagMemoryView DataContext="{Binding Memory}" />
+                </TabItem>
             </TabControl>
         </Border>
     </DockPanel>

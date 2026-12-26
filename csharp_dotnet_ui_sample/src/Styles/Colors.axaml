@@ -1,0 +1,73 @@
+<!--
+  The Brady colours. Use them as DynamicResource, so that they change with the theme.
+  Both themes must have the same names. A unit test checks this.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="BradyNavy" Color="#012169" />
+            <SolidColorBrush x:Key="BradyNavyHover" Color="#324C86" />
+            <SolidColorBrush x:Key="BradyNavyTint" Color="#DCE9F4" />
+            <SolidColorBrush x:Key="HeaderBg" Color="#012169" />
+            <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceSoft" Color="#FCFCFC" />
+            <SolidColorBrush x:Key="PageBg" Color="#F4F5F7" />
+            <SolidColorBrush x:Key="BorderSubtle" Color="#E2E4E9" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#D0D2D8" />
+            <SolidColorBrush x:Key="FgPrimary" Color="#1A1A2E" />
+            <SolidColorBrush x:Key="FgSecondary" Color="#5A5F72" />
+            <SolidColorBrush x:Key="FgOnNavy" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Danger" Color="#DC3545" />
+            <SolidColorBrush x:Key="FgOnDanger" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SuccessSoftBg" Color="#ECFDF5" />
+            <SolidColorBrush x:Key="SuccessSoftFg" Color="#065F46" />
+            <SolidColorBrush x:Key="SuccessSoftBd" Color="#A7F3D0" />
+            <SolidColorBrush x:Key="WarningSoftBg" Color="#FFFBEB" />
+            <SolidColorBrush x:Key="WarningSoftFg" Color="#92400E" />
+            <SolidColorBrush x:Key="WarningSoftBd" Color="#FDE68A" />
+            <SolidColorBrush x:Key="DangerSoftBg" Color="#FEF2F2" />
+            <SolidColorBrush x:Key="DangerSoftFg" Color="#991B1B" />
+            <SolidColorBrush x:Key="DangerSoftBd" Color="#FECACA" />
+            <SolidColorBrush x:Key="InfoSoftBg" Color="#EFF6FF" />
+            <SolidColorBrush x:Key="InfoSoftFg" Color="#1E40AF" />
+            <SolidColorBrush x:Key="InfoSoftBd" Color="#BFDBFE" />
+            <SolidColorBrush x:Key="Line1" Color="#012169" />
+            <SolidColorBrush x:Key="Line2" Color="#C2410C" />
+            <SolidColorBrush x:Key="Line3" Color="#0F766E" />
+            <SolidColorBrush x:Key="Line4" Color="#7E22CE" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="BradyNavy" Color="#7AA0E8" />
+            <SolidColorBrush x:Key="BradyNavyHover" Color="#A6BFEF" />
+            <SolidColorBrush x:Key="BradyNavyTint" Color="#1B2A47" />
+            <SolidColorBrush x:Key="HeaderBg" Color="#061338" />
+            <SolidColorBrush x:Key="Surface" Color="#14171F" />
+            <SolidColorBrush x:Key="SurfaceSoft" Color="#1D2230" />
+            <SolidColorBrush x:Key="PageBg" Color="#0A0C12" />
+            <SolidColorBrush x:Key="BorderSubtle" Color="#262B39" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#353B4D" />
+            <SolidColorBrush x:Key="FgPrimary" Color="#E7E9F0" />
+            <SolidColorBrush x:Key="FgSecondary" Color="#A8ADBE" />
+            <SolidColorBrush x:Key="FgOnNavy" Color="#0A0C12" />
+            <SolidColorBrush x:Key="Danger" Color="#EF4444" />
+            <SolidColorBrush x:Key="FgOnDanger" Color="#0A0C12" />
+            <SolidColorBrush x:Key="SuccessSoftBg" Color="#0F2A1F" />
+            <SolidColorBrush x:Key="SuccessSoftFg" Color="#6EE7B7" />
+            <SolidColorBrush x:Key="SuccessSoftBd" Color="#1F4D3A" />
+            <SolidColorBrush x:Key="WarningSoftBg" Color="#2A1F0A" />
+            <SolidColorBrush x:Key="WarningSoftFg" Color="#FBBF24" />
+            <SolidColorBrush x:Key="WarningSoftBd" Color="#54401A" />
+            <SolidColorBrush x:Key="DangerSoftBg" Color="#2A1216" />
+            <SolidColorBrush x:Key="DangerSoftFg" Color="#FCA5A5" />
+            <SolidColorBrush x:Key="DangerSoftBd" Color="#5A2329" />
+            <SolidColorBrush x:Key="InfoSoftBg" Color="#102036" />
+            <SolidColorBrush x:Key="InfoSoftFg" Color="#93C5FD" />
+            <SolidColorBrush x:Key="InfoSoftBd" Color="#1E3A5F" />
+            <SolidColorBrush x:Key="Line1" Color="#7AA0E8" />
+            <SolidColorBrush x:Key="Line2" Color="#FB923C" />
+            <SolidColorBrush x:Key="Line3" Color="#2DD4BF" />
+            <SolidColorBrush x:Key="Line4" Color="#C084FC" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

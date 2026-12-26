@@ -1,0 +1,233 @@
+<!--
+  The Brady look of the controls. The Fluent theme gives everything that is not here.
+  The names of the style classes are used in the views, for example Classes="primary".
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+        <!-- The first font that the computer has is used: Windows, then Linux. -->
+        <FontFamily x:Key="TextFont">Segoe UI, Noto Sans, DejaVu Sans, sans-serif</FontFamily>
+        <FontFamily x:Key="MonoFont">Consolas, DejaVu Sans Mono, monospace</FontFamily>
+        <!-- Placeholder texts have their own colour below, so do not fade them too. -->
+        <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+        <!--
+          Shows the control that has the keyboard focus. The second line is for the navy buttons, where the first one
+          is not visible. The ring is inside the control, because Avalonia cuts off what is outside.
+        -->
+        <FocusAdornerTemplate x:Key="FocusRing">
+            <Border BorderBrush="{DynamicResource BradyNavy}" BorderThickness="2" CornerRadius="6">
+                <Border BorderBrush="{DynamicResource Surface}" BorderThickness="1" CornerRadius="4" />
+            </Border>
+        </FocusAdornerTemplate>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource PageBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource FgPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Text -->
+
+    <Style Selector="TextBlock.help">
+        <Setter Property="Foreground" Value="{DynamicResource FgSecondary}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.problem">
+        <Setter Property="Foreground" Value="{DynamicResource DangerSoftFg}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.mono, TextBox.mono">
+        <Setter Property="TextElement.FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+
+    <!--
+      Cards. A card without a heading is a Border. One with a heading is a HeaderedContentControl, and its Header can
+      be a text or any controls.
+    -->
+
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <!-- Cuts the corners of the navy stripe -->
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.card-header">
+        <Setter Property="BorderBrush" Value="{DynamicResource BradyNavy}" />
+        <Setter Property="BorderThickness" Value="4,0,0,0" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BradyNavy}" />
+        <Setter Property="TextElement.FontSize" Value="12" />
+        <Setter Property="TextElement.FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="HeaderedContentControl.card">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Classes="card">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Classes="card-header">
+                            <ContentPresenter Content="{TemplateBinding Header}" />
+                        </Border>
+                        <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Buttons. The plain button is the secondary one. -->
+
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource BradyNavy}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="FocusAdorner" Value="{StaticResource FocusRing}" />
+    </Style>
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource BradyNavy}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BradyNavy}" />
+        <Setter Property="Foreground" Value="{DynamicResource FgOnNavy}" />
+    </Style>
+    <Style Selector="Button.outline-danger">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="Button.small">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="8,2" />
+    </Style>
+
+    <!-- The Fluent theme sets the colours of these states inside the button, so they must be replaced there. -->
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BorderSubtle}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource BradyNavy}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BradyNavyHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BradyNavyHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource FgOnNavy}" />
+    </Style>
+    <Style Selector="Button.outline-danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Danger}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource FgOnDanger}" />
+    </Style>
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+        <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+        <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+
+    <!-- An icon beside the text of a button -->
+    <Style Selector="Button PathIcon">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+    </Style>
+
+    <!-- Text fields, lists and check boxes -->
+
+    <Style Selector="TextBox, ComboBox">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource FgSecondary}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource BradyNavy}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource FgOnNavy}" />
+    </Style>
+    <Style Selector="CheckBox">
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="CheckBox:unchecked /template/ Border#NormalRectangle">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Path#CheckGlyph">
+        <Setter Property="Fill" Value="{DynamicResource FgOnNavy}" />
+    </Style>
+    <Style Selector="CheckBox, ComboBox">
+        <Setter Property="FocusAdorner" Value="{StaticResource FocusRing}" />
+    </Style>
+    <!-- As with the buttons, the Fluent theme sets the colours of this state inside the control. -->
+    <Style Selector="TextBox:disabled, ComboBox:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement, ComboBox:disabled /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+    </Style>
+    <Style Selector="ComboBox:disabled /template/ ContentControl#ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource FgPrimary}" />
+    </Style>
+
+    <!-- Tabs: a white row with a navy line under the selected tab -->
+
+    <Style Selector="TabControl">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <Border DockPanel.Dock="Top"
+                            Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource BorderSubtle}"
+                            BorderThickness="0,0,0,1"
+                            Padding="16,0,0,0">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Border>
+                    <ContentPresenter Name="PART_SelectedContentHost"
+                                      Content="{TemplateBinding SelectedContent}"
+                                      ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                                      Margin="{TemplateBinding Padding}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource FgSecondary}" />
+        <Setter Property="Height" Value="42" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_LayoutRoot" Background="Transparent" BorderThickness="0,0,0,2">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Header}"
+                                      Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="{DynamicResource BradyNavy}" BorderThickness="2" CornerRadius="4" Margin="6" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabItem:pointerover, TabItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource BradyNavy}" />
+    </Style>
+    <Style Selector="TabItem:selected">
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="BorderBrush" Value="{DynamicResource BradyNavy}" />
+    </Style>
+</Styles>

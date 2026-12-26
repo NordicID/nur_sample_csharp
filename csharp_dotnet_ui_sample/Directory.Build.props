@@ -1,0 +1,12 @@
+<Project>
+  <!-- Settings that the application and its tests share. -->
+  <PropertyGroup>
+    <!-- Not net10.0-windows, so that the application can also be built for Linux. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- A vulnerability found later in a package must not stop an unchanged sample from building. -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>

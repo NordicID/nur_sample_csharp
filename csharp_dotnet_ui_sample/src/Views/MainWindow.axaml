@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+        x:Class="csharp_dotnet_ui_sample.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Brady C# sample application"
+        Width="1440" Height="900"
+        MinWidth="1280" MinHeight="640">
+</Window>

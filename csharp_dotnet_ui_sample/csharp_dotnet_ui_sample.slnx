@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/csharp_dotnet_ui_sample.csproj" />
+  <Project Path="tests/csharp_dotnet_ui_sample.Tests.csproj" />
+</Solution>

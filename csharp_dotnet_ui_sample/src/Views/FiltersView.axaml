@@ -21,14 +21,7 @@
                             <ComboBox ItemsSource="{x:Static vm:FilterRow.Modes}" SelectedItem="{Binding Mode}" Width="100"
                                       AutomationProperties.Name="Include or exclude" />
                             <TextBlock Text="tags with" VerticalAlignment="Center" />
-                            <views:ChoiceBox ItemsSource="{x:Static vm:Choice.MemoryBanks}" SelectedValue="{Binding Bank}" Width="84"
-                                             AutomationProperties.Name="Memory bank" />
-                            <TextBlock Text="from bit" VerticalAlignment="Center" />
-                            <NumericUpDown Value="{Binding Address}" Minimum="0" Maximum="100000"
-                                           AutomationProperties.Name="Address in bits" />
-                            <TextBlock Text="equal to" VerticalAlignment="Center" />
-                            <TextBox Classes="mono" Text="{Binding Mask}" PlaceholderText="Mask, such as E280" Width="220"
-                                     AutomationProperties.Name="Mask in hexadecimal" />
+                            <views:MaskView DataContext="{Binding Mask}" />
                             <Button Command="{Binding $parent[UserControl].((vm:FiltersViewModel)DataContext).RemoveCommand}"
                                     CommandParameter="{Binding}" AutomationProperties.Name="Remove filter">
                                 <PathIcon Data="{StaticResource IconTimes}" />

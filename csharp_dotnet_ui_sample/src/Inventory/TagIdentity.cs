@@ -23,11 +23,9 @@ public sealed record TagIdentity(string Epc, string Tid, ushort Pc)
             return new TagIdentity(tag.GetEpcString(), "", tag.pc);
         }
         // Some tags count the TID in the length in the PC and others do not, so the PC does not tell if there is one.
-        // The length is in the highest 5 bits, in words.
-        int pc = (epcLength / 2) << 11 | tag.pc & 0x07FF;
         return new TagIdentity(
             Convert.ToHexString(tag.epc, 0, epcLength),
             Convert.ToHexString(tag.epc, epcLength, Tags.Tid.FastIdBytes),
-            (ushort)pc);
+            EpcBank.PcFor(tag.pc, epcLength));
     }
 }

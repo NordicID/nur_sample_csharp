@@ -38,8 +38,8 @@ public partial class ConfirmDialog : Window
 
     private void RequireProof(string proof)
     {
-        ProofPanel.IsVisible = true;
-        ProofLabel.Text = $"To go on, type {proof}";
+        ProofField.IsVisible = true;
+        ProofField.Header = $"To go on, type {proof}";
         ActionButton.IsEnabled = false;
         ProofBox.TextChanged += (_, _) =>
             ActionButton.IsEnabled = string.Equals(ProofBox.Text?.Trim(), proof, StringComparison.OrdinalIgnoreCase);

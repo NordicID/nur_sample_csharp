@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:tags="using:csharp_dotnet_ui_sample.Tags"
              xmlns:views="using:csharp_dotnet_ui_sample.Views"
              x:Class="csharp_dotnet_ui_sample.Views.TagMemoryView"
              x:DataType="vm:TagMemoryViewModel">
@@ -39,6 +40,12 @@
         <views:TagPageMessage DockPanel.Dock="Top" />
         <ScrollViewer>
             <ItemsControl ItemsSource="{Binding Rows}">
+                <!-- A bank can have thousands of words. This creates only the controls that can be seen. -->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
@@ -53,7 +60,7 @@
                                     <DataTemplate>
                                         <TextBox Classes="mono word" Classes.changed="{Binding IsChanged}"
                                                  Classes.wrong="{Binding !IsValid}"
-                                                 Text="{Binding Digits}" MaxLength="{x:Static vm:MemoryWord.DigitCount}"
+                                                 Text="{Binding Digits}" MaxLength="{x:Static tags:WordRange.WordDigits}"
                                                  IsReadOnly="{Binding !$parent[UserControl].((vm:TagMemoryViewModel)DataContext).CanEdit}"
                                                  AutomationProperties.Name="{Binding Name}" />
                                     </DataTemplate>

@@ -33,6 +33,7 @@ public partial class FiltersViewModel(InventoryService service) : ObservableObje
     {
         var row = new FilterRow();
         row.PropertyChanged += (_, _) => UseFilters();
+        row.Mask.PropertyChanged += (_, _) => UseFilters();
         Rows.Add(row);
         UseFilters();
     }

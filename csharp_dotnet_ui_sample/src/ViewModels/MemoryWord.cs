@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using csharp_dotnet_ui_sample.Tags;
 
 namespace csharp_dotnet_ui_sample.ViewModels;
 
@@ -7,8 +8,6 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 /// </summary>
 public partial class MemoryWord : ObservableObject
 {
-    public const int DigitCount = 4;
-
     private readonly string _original;
 
     /// <param name="address">Its place in the bank.</param>
@@ -31,5 +30,5 @@ public partial class MemoryWord : ObservableObject
 
     public bool IsChanged => !Digits.Equals(_original, StringComparison.OrdinalIgnoreCase);
 
-    public bool IsValid => Digits.Length == DigitCount && Digits.All(char.IsAsciiHexDigit);
+    public bool IsValid => Digits.Length == WordRange.WordDigits && Digits.All(char.IsAsciiHexDigit);
 }

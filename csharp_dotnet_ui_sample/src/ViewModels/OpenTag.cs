@@ -30,6 +30,11 @@ public partial class OpenTag : ObservableObject
     }
 
     /// <summary>
+    /// The passwords in the memory of the tag are not the same any more.
+    /// </summary>
+    public event Action? PasswordsChanged;
+
+    /// <summary>
     /// What the inventory has found out about the tag.
     /// </summary>
     public TagRecord Record { get; }
@@ -77,14 +82,10 @@ public partial class OpenTag : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasCustomMask), nameof(SelectorHelp))]
     public partial int? SelectorKind { get; set; }
 
-    [ObservableProperty]
-    public partial int MaskBank { get; set; } = NurApi.BANK_TID;
-
-    [ObservableProperty]
-    public partial int MaskStartBit { get; set; }
-
-    [ObservableProperty]
-    public partial string Mask { get; set; } = "";
+    /// <summary>
+    /// What the tag is selected by, if the user chooses that.
+    /// </summary>
+    public MaskInput CustomMask { get; } = new(NurApi.BANK_TID);
 
     public bool HasCustomMask => (TagSelectorKind?)SelectorKind == TagSelectorKind.CustomMask;
 
@@ -101,8 +102,17 @@ public partial class OpenTag : ObservableObject
     /// </summary>
     public bool CanLoseTagWithNewEpc => Id is { HasSerialNumber: false } && Selector!.DependsOnEpc;
 
+    /// <summary>
+    /// A warning before a write, if the reader cannot be sure which tag it is. Otherwise empty.
+    /// </summary>
+    public string OtherTagsWarning => Id is { HasSerialNumber: false }
+        ? "\n\nThis tag has no serial number, so another tag of the same type can be taken for it. Keep all others away."
+        : "";
+
     private TagSelector? Selector =>
-        SelectorKind is { } kind ? new TagSelector((TagSelectorKind)kind, MaskBank, MaskStartBit, Mask) : null;
+        SelectorKind is { } kind
+            ? new TagSelector((TagSelectorKind)kind, CustomMask.Bank, CustomMask.StartBit, CustomMask.Digits)
+            : null;
 
     /// <summary>
     /// Finds the tag and reads what the commands need to select it.
@@ -145,6 +155,16 @@ public partial class OpenTag : ObservableObject
         return RunAsync((api, tag, _, password) => command(new TagSecurity(api, tag, password)));
     }
 
+    /// <inheritdoc cref="RunSecurityAsync{T}"/>
+    public Task RunSecurityAsync(Action<TagSecurity> command)
+    {
+        return RunSecurityAsync(security =>
+        {
+            command(security);
+            return true;
+        });
+    }
+
     private async Task<T> RunAsync<T>(Func<NurApi, TagId, TagSelector, uint, T> command)
     {
         uint password = TagInput.ParsePassword(AccessPassword);
@@ -173,16 +193,20 @@ public partial class OpenTag : ObservableObject
     }
 
     /// <summary>
+    /// Shows that the tag has got new passwords.
+    /// </summary>
+    public void SetNewPasswords(uint accessPassword)
+    {
+        AccessPassword = accessPassword == 0 ? "" : $"0x{accessPassword:X8}";
+        PasswordsChanged?.Invoke();
+    }
+
+    /// <summary>
     /// Shows that the tag has got a new EPC.
     /// </summary>
     public void SetNewId(TagId tag)
     {
         Id = tag;
         Epc = Convert.ToHexString(tag.Epc);
-    }
-
-    partial void OnMaskBankChanged(int value)
-    {
-        MaskStartBit = value == NurApi.BANK_EPC ? EpcBank.EpcStartBit : 0;
     }
 }

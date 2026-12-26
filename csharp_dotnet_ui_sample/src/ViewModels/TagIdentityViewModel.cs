@@ -23,6 +23,13 @@ public partial class TagIdentityViewModel : TagPage
         NewEpc = tag.Epc;
         TidText = tag.Record.Identity.Tid;
         PcText = tag.Record.Identity.Pc.ToString("X4");
+        tag.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OpenTag.Id))
+            {
+                ShowIdentity(); // the commands of the other pages can identify the tag too
+            }
+        };
     }
 
     [ObservableProperty]
@@ -49,7 +56,6 @@ public partial class TagIdentityViewModel : TagPage
         await TryAsync(async () =>
         {
             await Tag.IdentifyAsync();
-            ShowIdentity();
             return null;
         });
         CanTryAgain = Tag.Id == null;
@@ -64,17 +70,15 @@ public partial class TagIdentityViewModel : TagPage
         }
         string oldText = Tag.Epc;
         string newText = Convert.ToHexString(newEpc);
-        if (newText == oldText)
+        if (!await IsIdentifiedAsync())
         {
-            Problem = null;
-            Message = "The tag already has this EPC.";
             return;
         }
         string warning = Tag.CanLoseTagWithNewEpc
             ? "\n\nThe tag is selected by the EPC, which changes during the write. The reader can then lose the tag, and"
                 + " leave a part of the new EPC on it."
             : "";
-        if (!await _ask("Write EPC", $"Old EPC: {oldText}\nNew EPC: {newText}{warning}", "Write"))
+        if (!await _ask("Write EPC", $"Old EPC: {oldText}\nNew EPC: {newText}{warning}{Tag.OtherTagsWarning}", "Write"))
         {
             return;
         }
@@ -82,8 +86,10 @@ public partial class TagIdentityViewModel : TagPage
         {
             Tag.SetNewId(await Tag.RunAsync(access => access.WriteEpc(newEpc)));
             NewEpc = Tag.Epc;
-            ShowIdentity();
-            _epcGone(oldText);
+            if (newText != oldText) // the user can write the old one again to repair it
+            {
+                _epcGone(oldText);
+            }
             return "The tag has the new EPC.";
         });
     }
@@ -92,5 +98,7 @@ public partial class TagIdentityViewModel : TagPage
     {
         TidText = Convert.ToHexString(Tag.Id!.Tid);
         PcText = Convert.ToHexString(Tag.Id.Pc);
+        CanTryAgain = false;
+        Problem = null;
     }
 }

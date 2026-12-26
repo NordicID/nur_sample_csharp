@@ -57,12 +57,8 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
     /// </summary>
     public void Write(int bank, int address, byte[] data)
     {
-        Repeat(() =>
-        {
-            api.WriteSingulatedTag(password, _secured, (byte)selection.Bank, (uint)selection.StartBit,
-                selection.Mask.Bits, selection.Mask.Data, (byte)bank, (uint)address, data);
-            return true;
-        });
+        Repeat(() => api.WriteSingulatedTag(password, _secured, (byte)selection.Bank, (uint)selection.StartBit,
+            selection.Mask.Bits, selection.Mask.Data, (byte)bank, (uint)address, data));
     }
 
     /// <summary>
@@ -82,7 +78,6 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
                 api.OpenStateLock((byte)selection.Bank, (uint)selection.StartBit, selection.Mask.Data,
                     selection.Mask.Bits, (uint)area, (uint)action);
             }
-            return true;
         });
     }
 
@@ -107,17 +102,20 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
 
     private byte[] ReadBytes(int bank, int address, int bytes)
     {
-        return Repeat(() => api.ReadSingulatedTag(password, _secured, (byte)selection.Bank, (uint)selection.StartBit,
+        byte[] content = [];
+        Repeat(() => content = api.ReadSingulatedTag(password, _secured, (byte)selection.Bank, (uint)selection.StartBit,
             selection.Mask.Bits, selection.Mask.Data, (byte)bank, (uint)address, bytes));
+        return content;
     }
 
-    private T Repeat<T>(Func<T> command)
+    private void Repeat(Action command)
     {
         for (int attempt = 1; ; attempt++)
         {
             try
             {
-                return command();
+                command();
+                return;
             }
             catch (NurApiException e) when (attempt < attempts && TagError.CanSucceedLater(e))
             {

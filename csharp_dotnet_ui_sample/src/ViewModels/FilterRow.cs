@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using csharp_dotnet_ui_sample.Inventory;
-using csharp_dotnet_ui_sample.Tags;
 using NurApiDotNet;
 
 namespace csharp_dotnet_ui_sample.ViewModels;
@@ -15,23 +14,11 @@ public partial class FilterRow : ObservableObject
     [ObservableProperty]
     public partial TagFilterMode Mode { get; set; }
 
-    [ObservableProperty]
-    public partial int Bank { get; set; } = NurApi.BANK_EPC;
-
-    [ObservableProperty]
-    public partial int Address { get; set; } = EpcBank.EpcStartBit;
-
-    [ObservableProperty]
-    public partial string Mask { get; set; } = "";
+    public MaskInput Mask { get; } = new(NurApi.BANK_EPC);
 
     /// <exception cref="FormatException">The mask is not valid. The message is for the user.</exception>
     public TagFilter ToFilter()
     {
-        return new TagFilter(Mode, Bank, Address, Mask);
-    }
-
-    partial void OnBankChanged(int value)
-    {
-        Address = value == NurApi.BANK_EPC ? EpcBank.EpcStartBit : 0;
+        return new TagFilter(Mode, Mask.Bank, Mask.StartBit, Mask.Digits);
     }
 }

@@ -8,6 +8,7 @@ namespace csharp_dotnet_ui_sample.Tags;
 public sealed record WordRange(int Address, int Words)
 {
     public const int WordBytes = 2;
+    public const int WordDigits = 2 * WordBytes;
 
     /// <summary>
     /// Finds the words that are different, as ranges of at most <paramref name="maxWords"/>. Both contents have the

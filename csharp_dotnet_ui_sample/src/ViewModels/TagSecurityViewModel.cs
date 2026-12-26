@@ -63,7 +63,7 @@ public partial class TagSecurityViewModel(OpenTag tag, AskUser ask, Action<strin
         get
         {
             // Only the locks of the passwords also stop reading.
-            string use = (LockArea)Area is LockArea.AccessPassword or LockArea.KillPassword ? "read and write" : "write";
+            string use = IsPassword((LockArea)Area) ? "read and write" : "write";
             return (LockAction)Action switch
             {
                 LockAction.Open => $"Everybody can {use} it.",
@@ -108,8 +108,7 @@ public partial class TagSecurityViewModel(OpenTag tag, AskUser ask, Action<strin
         await TryAsync(async () =>
         {
             PasswordChange change = await Tag.RunSecurityAsync(security => security.SetPassword(which, value));
-            Tag.AccessPassword = change.AccessPassword == 0 ? "" : $"0x{change.AccessPassword:X8}";
-            NewAccessPassword = NewKillPassword = "";
+            Tag.SetNewPasswords(change.AccessPassword);
             string done = value == 0 ? $"The {name} is removed." : $"The tag has the new {name}.";
             return change.ChangedBoth
                 ? done + " This tag has only one password for both uses, so the other one has changed too."
@@ -128,7 +127,7 @@ public partial class TagSecurityViewModel(OpenTag tag, AskUser ask, Action<strin
         {
             question += "\n\nThis can never be undone.";
         }
-        if (area is LockArea.AccessPassword or LockArea.KillPassword)
+        if (IsPassword(area))
         {
             question += "\n\nSome tags have only one password for both uses. Then this also locks the other one.";
         }
@@ -139,11 +138,7 @@ public partial class TagSecurityViewModel(OpenTag tag, AskUser ask, Action<strin
         await TryAsync(async () =>
         {
             Locks = []; // they are not true any more
-            await Tag.RunSecurityAsync(security =>
-            {
-                security.Lock(area, action);
-                return true;
-            });
+            await Tag.RunSecurityAsync(security => security.Lock(area, action));
             try
             {
                 Locks = await ReadLocksAsync(); // some tags also lock another part than they were told
@@ -188,12 +183,9 @@ public partial class TagSecurityViewModel(OpenTag tag, AskUser ask, Action<strin
         }
         await TryAsync(async () =>
         {
-            bool isConfirmed = await Tag.RunSecurityAsync(security => security.Kill(password));
+            await Tag.RunSecurityAsync(security => security.Kill(password));
             epcGone(Tag.Epc);
-            return isConfirmed
-                ? "The tag is killed. It does not answer any more."
-                : "The tag does not answer any more, so it is most likely killed. The reader reported an error, so check"
-                    + " the tag again close to the antenna.";
+            return "The tag is killed. It does not answer any more.";
         });
     }
 
@@ -205,12 +197,16 @@ public partial class TagSecurityViewModel(OpenTag tag, AskUser ask, Action<strin
             : "The tag does not answer. It is killed, or out of range.");
     }
 
-    private Task<bool> AskAsync(string title, string question, string button, bool isPermanent = false)
+    private async Task<bool> AskAsync(string title, string question, string button, bool isPermanent = false)
     {
-        string warning = Tag.Id is { HasSerialNumber: false }
-            ? "\n\nThis tag has no serial number. Keep all other tags with the same EPC away."
-            : "";
-        return ask(title, $"EPC: {Tag.Epc}\n\n{question}{warning}", button, isPermanent ? Tag.Epc[^ProofLength..] : null);
+        return await IsIdentifiedAsync()
+            && await ask(title, $"EPC: {Tag.Epc}\n\n{question}{Tag.OtherTagsWarning}", button,
+                isPermanent ? Tag.Epc[^ProofLength..] : null);
+    }
+
+    private static bool IsPassword(LockArea area)
+    {
+        return area is LockArea.AccessPassword or LockArea.KillPassword;
     }
 
     private static string LabelOf(IReadOnlyList<Choice> choices, int value)

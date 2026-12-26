@@ -8,7 +8,6 @@ namespace csharp_dotnet_ui_sample.Tags;
 /// </summary>
 public static class TagInput
 {
-    private const int DigitsPerWord = 4;
     private const int MaxEpcDigits = NurApi.MAX_EPC_LENGTH * 2;
 
     /// <summary>
@@ -62,7 +61,7 @@ public static class TagInput
     public static byte[] ParseEpc(string text)
     {
         string digits = string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
-        if (digits.Length is 0 or > MaxEpcDigits || digits.Length % DigitsPerWord != 0
+        if (digits.Length is 0 or > MaxEpcDigits || digits.Length % WordRange.WordDigits != 0
             || !digits.All(char.IsAsciiHexDigit))
         {
             throw new FormatException($"An EPC must have 4, 8, 12 and so on up to {MaxEpcDigits} hexadecimal digits."

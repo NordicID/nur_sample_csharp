@@ -28,16 +28,7 @@
                 <TextBlock Text="Select tag by" VerticalAlignment="Center" />
                 <views:ChoiceBox ItemsSource="{Binding SelectorChoices}" SelectedValue="{Binding SelectorKind}" Width="130"
                                  IsEnabled="{Binding SelectorChoices.Count}" AutomationProperties.Name="Select tag by" />
-                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasCustomMask}">
-                    <views:ChoiceBox ItemsSource="{x:Static vm:Choice.MemoryBanks}" SelectedValue="{Binding MaskBank}" Width="84"
-                                     AutomationProperties.Name="Memory bank of the mask" />
-                    <TextBlock Text="from bit" VerticalAlignment="Center" />
-                    <NumericUpDown Value="{Binding MaskStartBit}" Minimum="0" Maximum="100000"
-                                   AutomationProperties.Name="First bit of the mask" />
-                    <TextBlock Text="equal to" VerticalAlignment="Center" />
-                    <TextBox Classes="mono" Text="{Binding Mask}" PlaceholderText="Hexadecimal mask" Width="220"
-                             AutomationProperties.Name="Mask in hexadecimal" />
-                </StackPanel>
+                <views:MaskView DataContext="{Binding CustomMask}" IsVisible="{Binding $parent[WrapPanel].((vm:OpenTag)DataContext).HasCustomMask}" />
             </WrapPanel>
             <TextBlock Classes="help" Text="{Binding SelectorHelp}" TextWrapping="Wrap" />
         </StackPanel>

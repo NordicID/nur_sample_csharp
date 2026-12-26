@@ -35,7 +35,7 @@ public static class Tid
         {
             return tid;
         }
-        int length = FastIdBytes + 2 * (SerialNumberCode(tid) - 1); // each step is one word more
+        int length = FastIdBytes + WordRange.WordBytes * (SerialNumberCode(tid) - 1); // each step is one word more
         return tid[..Math.Min(length, tid.Length)];
     }
 

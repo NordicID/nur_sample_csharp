@@ -251,9 +251,7 @@ public partial class InventoryViewModel : ObservableObject
         HasTidOrData = snapshot.Tags.Any(tag => tag.TidAndData != "");
         if (IsRunning)
         {
-            double now = Statistics.Elapsed.TotalSeconds;
-            SpeedPoints = [.. SpeedPoints.Where(point => point.X > now - ChartPoint.Shown),
-                new ChartPoint(now, Statistics.TagsPerSecond)];
+            SpeedPoints = ChartPoint.Append(SpeedPoints, Statistics.Elapsed.TotalSeconds, Statistics.TagsPerSecond);
         }
     }
 

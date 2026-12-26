@@ -43,6 +43,23 @@ public abstract partial class TagPage(OpenTag tag) : ObservableObject
     }
 
     /// <summary>
+    /// Identifies the tag, if that is not done yet. A question about the tag needs this, because its warnings depend on
+    /// what the tag is.
+    /// </summary>
+    protected async Task<bool> IsIdentifiedAsync()
+    {
+        if (Tag.Id == null)
+        {
+            await TryAsync(async () =>
+            {
+                await Tag.IdentifyAsync();
+                return null;
+            });
+        }
+        return Tag.Id != null;
+    }
+
+    /// <summary>
     /// Does something with the tag, and tells the user if it fails.
     /// </summary>
     /// <param name="action">Returns the text about the result, or null if it is visible without a text.</param>

@@ -23,9 +23,10 @@ public partial class TagMemoryViewModel : TagPage
         {
             if (e.PropertyName == nameof(OpenTag.Epc))
             {
-                Clear(); // the bank of the EPC has other content now
+                ClearIf(NurApi.BANK_EPC);
             }
         };
+        tag.PasswordsChanged += () => ClearIf(NurApi.BANK_PASSWD);
     }
 
     public static IReadOnlyList<Choice> Banks { get; } = [new(NurApi.BANK_PASSWD, "Reserved"), .. Choice.MemoryBanks];
@@ -128,6 +129,17 @@ public partial class TagMemoryViewModel : TagPage
             word.PropertyChanged += (_, _) => WriteCommand.NotifyCanExecuteChanged();
         }
         Rows = words.Chunk(WordsPerRow).Select((row, i) => new MemoryRow(i * WordsPerRow, row)).ToList();
+    }
+
+    /// <summary>
+    /// Forgets what was read from a bank that has other content now.
+    /// </summary>
+    private void ClearIf(int bank)
+    {
+        if (Bank == bank)
+        {
+            Clear();
+        }
     }
 
     private void Clear()

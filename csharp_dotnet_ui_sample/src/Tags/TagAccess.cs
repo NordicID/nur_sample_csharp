@@ -116,10 +116,25 @@ public sealed class TagAccess
         foreach (WordRange range in WordRange.Changes(before, after, MaxWriteWords))
         {
             byte[] data = range.Of(after);
-            Try($"{written}Writing {range} failed, and a part of it can be on the tag.",
-                () => _selected.Write(bank, range.Address, data));
-            byte[] content = Try($"{written}Checking {range} after writing failed.",
-                () => _safest.Read(bank, range.Address, data.Length));
+            try
+            {
+                _selected.Write(bank, range.Address, data);
+            }
+            catch (Exception e) when (written != "" || !TagError.IsLocked(e))
+            {
+                throw new TagException($"{written}Writing {range} failed, and a part of it can be on the tag."
+                    + $" {TagError.Explain(e)}", canHaveChangedTag: true, e);
+            }
+            byte[] content;
+            try
+            {
+                content = _safest.Read(bank, range.Address, data.Length);
+            }
+            catch (Exception e)
+            {
+                throw new TagException($"{written}Checking {range} after writing failed. {TagError.Explain(e)}",
+                    canHaveChangedTag: true, e);
+            }
             if (!content.SequenceEqual(data))
             {
                 throw new TagException($"{written}The tag has other data in {range} than was written.",
@@ -135,13 +150,14 @@ public sealed class TagAccess
     /// <remarks>
     /// The reader writes in several steps, and selects the tag again for each one. If it selected the tag by the EPC,
     /// it would lose it on the way. So a tag with a serial number is always selected by its TID here, and then this can
-    /// also be called again after a failure. For other tags, the user should select a part that does not change.
+    /// also be called again after a failure. For other tags, the user should select a part that does not change, and
+    /// keep similar tags away. The EPC is not checked before the write, because after a failure it can be a mixture.
     /// </remarks>
     /// <returns>The tag with its new EPC.</returns>
     public TagId WriteEpc(byte[] newEpc)
     {
         SelectedTag target = _tag.HasSerialNumber ? _safest : _selected;
-        CheckTid(target); // not the EPC, because after a failure it can be a mixture of the old and the new one
+        CheckTid(target);
         byte[] oldPc = target.Read(NurApi.BANK_EPC, EpcBank.PcWord, EpcBank.PcBytes);
         byte[] pcAndEpc = EpcBank.WithPc(oldPc, newEpc);
         var changed = new TagId(pcAndEpc[..EpcBank.PcBytes], newEpc, _tag.Tid);
@@ -150,9 +166,9 @@ public sealed class TagAccess
         {
             target.Write(NurApi.BANK_EPC, EpcBank.PcWord, pcAndEpc);
         }
-        catch (Exception e) // the tag can have the whole EPC although an answer was lost, so look before giving up
+        catch (Exception e) when (!TagError.IsLocked(e))
         {
-            failure = e;
+            failure = e; // the tag can have the whole EPC although an answer was lost, so look before giving up
         }
         if ((failure == null || !TagError.IsReaderGone(failure)) && HasEpc(changed))
         {
@@ -169,16 +185,13 @@ public sealed class TagAccess
         byte[] tid = tag.ReadAll(NurApi.BANK_TID);
         if (!Tid.UniquePart(tid).SequenceEqual(Tid.UniquePart(_tag.Tid)))
         {
-            throw new TagException("Another tag answered, so nothing was done. Keep other tags away, or select the tag"
-                + " in another way.");
+            throw new TagException("Another tag answered. Keep other tags away, or select the tag in another way.");
         }
     }
 
     private bool HasEpc(TagId changed)
     {
-        SelectedTag tag = _tag.HasSerialNumber
-            ? _safest
-            : _selected.With(TagSelection.ByPcAndEpc([.. changed.Pc, .. changed.Epc]));
+        SelectedTag tag = _safest.With(TagSelector.SafestFor(changed).SelectionFor(changed));
         try
         {
             ReadPcAndEpc(tag, changed.Epc);
@@ -199,26 +212,5 @@ public sealed class TagAccess
         return EpcBank.HasEpc(pcAndEpc, epc)
             ? pcAndEpc
             : throw new TagException("Another tag answered. Keep other tags away and try again.");
-    }
-
-    private static void Try(string failure, Action command)
-    {
-        Try(failure, () =>
-        {
-            command();
-            return true;
-        });
-    }
-
-    private static T Try<T>(string failure, Func<T> command)
-    {
-        try
-        {
-            return command();
-        }
-        catch (Exception e)
-        {
-            throw new TagException($"{failure} {TagError.Explain(e)}", canHaveChangedTag: true, e);
-        }
     }
 }

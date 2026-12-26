@@ -53,22 +53,28 @@ public static class TagError
     /// </summary>
     public static bool CanSucceedLater(NurApiException exception)
     {
-        return !IsReaderGone(exception) && exception.error is not (NurApiErrors.NUR_ERROR_G2_TAG_MEM_OVERRUN
-            or NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED or NurApiErrors.NUR_ERROR_G2_TAG_NOT_SUPPORTED
-            or NurApiErrors.NUR_ERROR_INVALID_PARAMETER);
+        return !IsReaderGone(exception) && !IsRefusal(exception);
     }
 
     /// <summary>
-    /// Whether it is certain that the tag did not do the command: it never got it, or it refused. After any other error
-    /// the tag can have done it, because only the answer can have been lost.
+    /// Whether the tag itself has refused the command. Only then it is certain that the tag did not do it. The reader
+    /// can report that the tag did not answer, or did not give access, although the tag has just done the command: a
+    /// killed tag does not answer, and a tag with a new password does not accept the old one.
     /// </summary>
     public static bool IsRefusal(Exception exception)
     {
         return exception is NurApiException
         {
-            error: NurApiErrors.NUR_ERROR_NO_TAG or NurApiErrors.NUR_ERROR_G2_SELECT or NurApiErrors.NUR_ERROR_G2_ACCESS
-                or NurApiErrors.NUR_ERROR_G2_TAG_MEM_OVERRUN or NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED
+            error: NurApiErrors.NUR_ERROR_G2_TAG_MEM_OVERRUN or NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED
                 or NurApiErrors.NUR_ERROR_G2_TAG_NOT_SUPPORTED or NurApiErrors.NUR_ERROR_INVALID_PARAMETER
         };
+    }
+
+    /// <summary>
+    /// Whether the tag refused because the memory is locked. It has then not changed any of it.
+    /// </summary>
+    public static bool IsLocked(Exception exception)
+    {
+        return exception is NurApiException { error: NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED };
     }
 }

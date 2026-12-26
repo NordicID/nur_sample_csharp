@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace csharp_dotnet_ui_sample.Tags;
 
 /// <summary>
@@ -30,11 +32,19 @@ public static class EpcBank
     }
 
     /// <summary>
-    /// Puts the PC before a new EPC. The first 5 bits of the PC are the length of the EPC in words. The others stay.
+    /// Returns the PC for an EPC with another length. The highest 5 bits are the length in words. The others stay.
+    /// </summary>
+    public static ushort PcFor(ushort oldPc, int epcBytes)
+    {
+        return (ushort)(epcBytes / WordRange.WordBytes << 11 | oldPc & 0x07FF);
+    }
+
+    /// <summary>
+    /// Puts the right PC before a new EPC.
     /// </summary>
     public static byte[] WithPc(byte[] oldPc, byte[] newEpc)
     {
-        int length = newEpc.Length / WordRange.WordBytes;
-        return [(byte)(length << 3 | oldPc[0] & 0x07), oldPc[1], .. newEpc];
+        ushort pc = PcFor(BinaryPrimitives.ReadUInt16BigEndian(oldPc), newEpc.Length);
+        return [(byte)(pc >> 8), (byte)pc, .. newEpc];
     }
 }

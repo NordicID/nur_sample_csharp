@@ -26,12 +26,12 @@ public partial class TagSignalViewModel : ObservableObject
         _tag = tag;
         tag.PropertyChanged += (_, e) =>
         {
-            if (IsActive && e.PropertyName is nameof(OpenTag.SelectorKind) or nameof(OpenTag.MaskBank)
-                or nameof(OpenTag.MaskStartBit) or nameof(OpenTag.Mask))
+            if (e.PropertyName == nameof(OpenTag.SelectorKind))
             {
-                Restart(); // the earlier measurements can be of another tag
+                RestartIfActive();
             }
         };
+        tag.CustomMask.PropertyChanged += (_, _) => RestartIfActive();
     }
 
     /// <summary>
@@ -72,6 +72,14 @@ public partial class TagSignalViewModel : ObservableObject
         }
     }
 
+    private void RestartIfActive()
+    {
+        if (IsActive)
+        {
+            Restart(); // the earlier measurements can be of another tag
+        }
+    }
+
     private void Restart()
     {
         _stop.Cancel();
@@ -89,15 +97,19 @@ public partial class TagSignalViewModel : ObservableObject
             {
                 await _tag.IdentifyAsync();
             }
-            for (int number = 1; !stop.IsCancellationRequested; number++)
+            for (int number = 1; ; number++)
             {
+                await Task.Delay(Pause, CancellationToken.None);
+                if (stop.IsCancellationRequested)
+                {
+                    return; // before the command, because each key in a mask starts the measurements again
+                }
                 double rssi = await MeasureOnceAsync();
                 if (stop.IsCancellationRequested)
                 {
                     return; // the page can show the measurements of a later start already
                 }
-                Points = [.. Points.Where(point => point.X > number - ChartPoint.Shown), new ChartPoint(number, rssi)];
-                await Task.Delay(Pause, CancellationToken.None);
+                Points = ChartPoint.Append(Points, number, rssi);
             }
         }
         catch (Exception e)

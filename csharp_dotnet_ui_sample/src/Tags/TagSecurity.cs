@@ -90,8 +90,9 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
         }
         catch (Exception e) when (!TagError.IsRefusal(e))
         {
-            throw new TagException($"It is not known whether the tag has the new lock. {TagError.Explain(e)} Check the"
-                + " locks before you try again.", canHaveChangedTag: true, e);
+            string hint = password == 0 ? " If the tag has an access password, enter it at the top of this window." : "";
+            throw new TagException($"It is not known whether the tag has the new lock. {TagError.Explain(e)}{hint} Check"
+                + " the locks before you try again.", canHaveChangedTag: true, e);
         }
     }
 
@@ -121,16 +122,14 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
     /// Kills the tag, and checks that it does not answer any more.
     /// </summary>
     /// <param name="killPassword">The kill password of the tag, see <see cref="TagInput.ParseKillPassword"/>.</param>
-    /// <returns>True if the reader has confirmed it. False if the reader reported an error, but the tag has stopped
-    /// answering. Then it is most likely killed, because it answered just before.</returns>
     /// <exception cref="TagException">The tag was not killed, or the result is not known. The message is for the user.
     /// </exception>
-    public bool Kill(uint killPassword)
+    public void Kill(uint killPassword)
     {
         ArgumentOutOfRangeException.ThrowIfZero(killPassword); // the standard says that a tag must refuse this
         CheckTag(0); // killing does not need the access password
-        NurApiException? failure = null;
-        bool answers;
+        Exception? failure = null;
+        bool answers = false;
         try
         {
             try
@@ -145,13 +144,19 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
         }
         catch (Exception e)
         {
-            throw new TagException($"It is not known whether the tag was killed. {TagError.Explain(e)} Check the tag"
-                + " before you try again.", canHaveChangedTag: true, e);
+            failure = e;
         }
-        return answers
-            ? throw new TagException("The tag still answers, so it was not killed. Check the kill password.",
-                reason: failure)
-            : failure == null;
+        if (answers)
+        {
+            throw new TagException("The tag still answers, so it was not killed. Check the kill password, and keep the"
+                + " tag close to the antenna.", reason: failure);
+        }
+        if (failure != null)
+        {
+            throw new TagException("It is not known whether the tag was killed. The reader reported an error, and the tag"
+                + " has not answered since then. Hold it close to the antenna and check it before you try again.",
+                canHaveChangedTag: true, failure);
+        }
     }
 
     /// <summary>
@@ -210,7 +215,7 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
             }
             return true;
         }
-        catch (NurApiException e) when (e.error == NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED)
+        catch (NurApiException e) when (TagError.IsLocked(e))
         {
             return false;
         }
@@ -232,9 +237,9 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
             content = Select(0).Read(ReservedBank.Bank, ReservedBank.AddressOf(TagPassword.Access),
                 ReservedBank.PasswordBytes);
         }
-        catch (NurApiException e) when (e.error == NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED)
+        catch (NurApiException e) when (TagError.IsLocked(e))
         {
-            return; // it cannot be found out, because the password can also be zero and locked permanently
+            return; // it cannot be found out, because it can also be zero and locked permanently
         }
         if (content.Any(b => b != 0))
         {
@@ -252,6 +257,9 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
         int accessAddress = ReservedBank.AddressOf(TagPassword.Access) + address % ReservedBank.PasswordWords;
         uint changedAccess = before.With(accessAddress, word)[TagPassword.Access];
 
+        // The more likely one first, because each wrong password costs a second.
+        bool isAccess = address >= ReservedBank.AddressOf(TagPassword.Access);
+
         ReservedBank now = before;
         for (int attempt = 1; !now.Has(address, word); attempt++)
         {
@@ -264,7 +272,8 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
             {
                 failure = e; // often the tag has the word, but the reader could not use the old password any more
             }
-            now = ReadPasswords(changedAccess, now[TagPassword.Access]);
+            uint oldAccess = now[TagPassword.Access];
+            now = isAccess ? ReadPasswords(changedAccess, oldAccess) : ReadPasswords(oldAccess, changedAccess);
             if (attempt == SelectedTag.ManyAttempts && !now.Has(address, word))
             {
                 throw failure ?? new TagException("The tag did not keep the new password.");

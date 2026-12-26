@@ -15,7 +15,7 @@ public enum ReaderState
 /// What is known about the connection at one moment.
 /// </summary>
 /// <param name="State">The step of the connection.</param>
-/// <param name="Address">The reader that was connected last, or null if there has not been any.</param>
+/// <param name="Address">The reader of the latest attempt to connect, or null if there has not been any.</param>
 /// <param name="Details">The connected reader. It is null in all other states.</param>
 /// <param name="Problem">What went wrong, as a text for the user, or null.</param>
 public sealed record ReaderStatus(

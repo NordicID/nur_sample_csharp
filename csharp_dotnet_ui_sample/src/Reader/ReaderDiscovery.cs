@@ -81,13 +81,18 @@ public sealed class ReaderDiscovery
             {
                 return; // an event that was on its way when the search was stopped
             }
+            // When the settings in a URI change, NurApi reports the new URI as visible and the old one as not visible,
+            // in any order. The old one must not remove the new one.
+            bool known = _visible.GetValueOrDefault(address.Text) == address;
+            if (known == e.Visible)
+            {
+                return;
+            }
             if (e.Visible)
             {
                 _visible[address.Text] = address;
             }
-            // When the settings in a URI change, NurApi reports the new URI as visible and the old one as not visible,
-            // in any order. The old one must not remove the new one.
-            else if (_visible.GetValueOrDefault(address.Text) == address)
+            else
             {
                 _visible.Remove(address.Text);
             }

@@ -8,19 +8,26 @@ namespace csharp_dotnet_ui_sample.Reader;
 /// <remarks>
 /// A NurApi command blocks until the reader answers, so it must not run on the thread of the user interface.
 /// This class runs the commands on background threads, one at a time and in the order in which they were given.
-/// Its methods return at once and can be called from any thread.
+/// Its methods can be called from any thread. All except <see cref="Dispose"/> return at once.
 /// </remarks>
 public sealed class ReaderSession : IDisposable
 {
     private const string ConnectionLost = "The connection to the reader was lost.";
+    private const string ConnectingFailed = "Connecting failed. Check that the reader is on, that the address is"
+        + " correct and that no other program uses the reader.";
     private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(10);
 
     private readonly NurApi _api = new();
     /// <summary>
-    /// Runs one task at a time. Only its tasks change the fields below.
+    /// Runs one task at a time. Only its tasks use NurApi and change the status.
     /// </summary>
     private readonly TaskFactory _worker = new(new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler);
     private readonly Timer _pingTimer;
+    /// <summary>
+    /// Ends the latest attempt to connect, for which the worker could wait for 10 seconds. It belongs to the callers
+    /// and not to the worker, because the worker is busy then.
+    /// </summary>
+    private volatile CancellationTokenSource _attempt = new();
     private volatile ReaderStatus _status = new(ReaderState.Disconnected);
     private bool _reconnectAutomatically = true;
 
@@ -45,12 +52,20 @@ public sealed class ReaderSession : IDisposable
     /// </summary>
     public void Connect(ReaderAddress address)
     {
+        var attempt = new CancellationTokenSource();
+        _ = Interlocked.Exchange(ref _attempt, attempt).CancelAsync();
         _worker.StartNew(() =>
         {
+            if (attempt.IsCancellationRequested)
+            {
+                return;
+            }
             Publish(new ReaderStatus(ReaderState.Connecting, address));
             // Without AutoReconnect, NurApi waits here for the connection and gives up after about 10 seconds.
             // With it, NurApi would return at once and try for ever, also if the address is wrong.
             _api.AutoReconnect = false;
+            // Disconnect() is the only method of NurApi that is called while another one is running. It ends the wait.
+            using CancellationTokenRegistration cancel = attempt.Token.Register(_api.Disconnect);
             try
             {
                 _api.Connect(address.Uri);
@@ -59,15 +74,18 @@ public sealed class ReaderSession : IDisposable
             catch (Exception) // NurApi passes on the exceptions of a port or a socket as they are
             {
                 _api.Disconnect(); // the connection can be open, if only reading the details failed
-                Publish(new ReaderStatus(ReaderState.Disconnected, address, Problem: "Connecting failed. Check that the reader"
-                    + " is on, that the address is correct and that no other program uses the reader."));
+                // Whoever cancelled the attempt has already given the worker the next task, which tells the new state.
+                if (!attempt.IsCancellationRequested)
+                {
+                    Publish(new ReaderStatus(ReaderState.Disconnected, address, Problem: ConnectingFailed));
+                }
             }
         });
     }
 
     public void Disconnect()
     {
-        StopConnecting();
+        _ = _attempt.CancelAsync();
         _worker.StartNew(() =>
         {
             _api.Disconnect(); // also stops the streams of the reader
@@ -109,24 +127,12 @@ public sealed class ReaderSession : IDisposable
     public void Dispose()
     {
         _pingTimer.Dispose();
-        StopConnecting();
+        _ = _attempt.CancelAsync();
         _worker.StartNew(() =>
         {
             _status = new ReaderStatus(ReaderState.Disconnected);
             _api.Dispose();
         }).Wait();
-    }
-
-    /// <summary>
-    /// Ends an attempt to connect, for which the worker could wait for 10 seconds. This is the only use of NurApi
-    /// outside the worker.
-    /// </summary>
-    private void StopConnecting()
-    {
-        if (_status.State == ReaderState.Connecting)
-        {
-            _api.Disconnect();
-        }
     }
 
     private void CheckConnection()

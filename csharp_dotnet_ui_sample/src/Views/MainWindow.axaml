@@ -15,7 +15,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
                     <Border Classes="header-badge">
-                        <TextBlock Text="{Binding BadgeText}" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Sidebar.BadgeText}" FontSize="12" VerticalAlignment="Center" />
                     </Border>
                     <Button Classes="header-button" Command="{Binding SwitchThemeCommand}">
                         <Panel>
@@ -41,7 +41,7 @@
                 BorderBrush="{DynamicResource BorderSubtle}"
                 BorderThickness="0,1,0,0"
                 Padding="16,5">
-            <TextBlock Classes="help" Text="{Binding StatusBarText}" />
+            <TextBlock Classes="help" Text="{Binding Sidebar.StatusBarText}" />
         </Border>
 
         <!-- Sidebar -->

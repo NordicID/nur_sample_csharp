@@ -6,7 +6,8 @@ using csharp_dotnet_ui_sample.Reader;
 namespace csharp_dotnet_ui_sample.ViewModels;
 
 /// <summary>
-/// The sidebar: finds and connects a reader, and shows what the connected reader is.
+/// The sidebar: finds and connects a reader, and shows what the connected reader is. The header and the status bar
+/// of the window also show its texts.
 /// </summary>
 public partial class SidebarViewModel : ObservableObject
 {
@@ -26,7 +27,7 @@ public partial class SidebarViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDisconnected), nameof(StateText))]
+    [NotifyPropertyChangedFor(nameof(IsDisconnected), nameof(StateText), nameof(BadgeText), nameof(StatusBarText))]
     public partial ReaderStatus Status { get; private set; }
 
     /// <summary>
@@ -51,13 +52,23 @@ public partial class SidebarViewModel : ObservableObject
     /// True from a click on Disconnect until it is done. A reader that does not answer makes it slow.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StateText))]
+    [NotifyPropertyChangedFor(nameof(StateText), nameof(BadgeText))]
     [NotifyCanExecuteChangedFor(nameof(DisconnectCommand))]
     private partial bool IsDisconnecting { get; set; }
 
     public bool IsDisconnected => Status.State == ReaderState.Disconnected;
 
     public string StateText => IsDisconnecting ? "Disconnecting…" : Status.StateText;
+
+    /// <summary>
+    /// The state for the header of the window.
+    /// </summary>
+    public string BadgeText => Status.Details is { } reader ? $"{StateText} — {reader.Name}" : StateText;
+
+    /// <summary>
+    /// The address for the status bar of the window.
+    /// </summary>
+    public string StatusBarText => IsDisconnected ? "No reader connected" : Status.Address!.Text;
 
     [RelayCommand]
     private void ConnectToInput()
@@ -100,7 +111,7 @@ public partial class SidebarViewModel : ObservableObject
         bool wasDisconnected = IsDisconnected;
         Status = status;
         Problem = status.Problem;
-        IsDisconnecting = false;
+        IsDisconnecting &= !IsDisconnected; // another state can still come before it
 
         // The search is needed only for connecting, and it would send messages to the network all the time.
         if (wasDisconnected && !IsDisconnected)

@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Ubuntu too, so that nothing in the samples depends on Windows.
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # This sample needs a reader, so this only checks that it compiles.
+      - name: Build the console sample
+        run: dotnet build csharp_dotnet_console_sample
+
+      # In its own folder, because global.json there selects the test runner.
+      - name: Build and test the UI sample
+        working-directory: csharp_dotnet_ui_sample
+        run: dotnet test

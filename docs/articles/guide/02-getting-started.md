@@ -25,8 +25,11 @@ git clone https://github.com/NordicID/nur_sample_csharp.git
 cd nur_sample_csharp
 ```
 
-Each sample has its own folder with a project file (`.csproj`). There is no solution file: all the
-tools below open the project directly. The NuGet packages are downloaded on the first build.
+Each sample has its own folder. The NuGet packages are downloaded on the first build.
+
+The steps below use the console sample. Its folder has a project file (`.csproj`) but no solution file: all the
+tools open the project directly. For the desktop application, see
+[UI Sample](../samples/02-ui-sample.md#running-the-ui-sample).
 
 ## Command line
 

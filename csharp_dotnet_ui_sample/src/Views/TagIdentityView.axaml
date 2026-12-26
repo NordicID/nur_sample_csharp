@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.TagIdentityView"
+             x:DataType="vm:TagIdentityViewModel">
+    <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+            <TextBlock Grid.Row="0" Classes="help" Text="TID" />
+            <SelectableTextBlock Grid.Row="0" Grid.Column="1" Classes="mono" Text="{Binding TidText}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="1" Classes="help" Text="PC" />
+            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="mono" Text="{Binding PcText}" />
+            <TextBlock Grid.Row="2" Classes="help" Text="Last seen" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Tag.Record.LastSeen, StringFormat=HH:mm:ss.f}" />
+            <TextBlock Grid.Row="3" Classes="help" Text="Reads" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Tag.Record.Reads}" />
+            <TextBlock Grid.Row="4" Classes="help" Text="RSSI" />
+            <TextBlock Grid.Row="4" Grid.Column="1">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="{}{0} dBm, average {1:F0}, from {2} to {3}">
+                        <Binding Path="Tag.Record.Rssi" />
+                        <Binding Path="Tag.Record.AverageRssi" />
+                        <Binding Path="Tag.Record.MinRssi" />
+                        <Binding Path="Tag.Record.MaxRssi" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+            <TextBlock Grid.Row="5" Classes="help" Text="Antenna" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Tag.Record.Antenna}" />
+            <TextBlock Grid.Row="6" Classes="help" Text="Read data" IsVisible="{Binding Tag.Record.Data.Length}" />
+            <SelectableTextBlock Grid.Row="6" Grid.Column="1" Classes="mono" Text="{Binding Tag.Record.Data}" TextWrapping="Wrap"
+                                 IsVisible="{Binding Tag.Record.Data.Length}" />
+        </Grid>
+        <Button Command="{Binding ReadCommand}" IsVisible="{Binding CanTryAgain}">
+            <StackPanel>
+                <PathIcon Data="{StaticResource IconSyncAlt}" />
+                <TextBlock Text="Try again" />
+            </StackPanel>
+        </Button>
+        <DockPanel HorizontalSpacing="8">
+            <Button DockPanel.Dock="Right" Command="{Binding WriteEpcCommand}" VerticalAlignment="Bottom">
+                <StackPanel>
+                    <PathIcon Data="{StaticResource IconPencilAlt}" />
+                    <TextBlock Text="Write EPC" />
+                </StackPanel>
+            </Button>
+            <StackPanel Spacing="4">
+                <Label Target="NewEpcBox" Padding="0">
+                    <TextBlock Classes="help" Text="New EPC (hexadecimal)" />
+                </Label>
+                <TextBox Name="NewEpcBox" Classes="mono" Text="{Binding NewEpc}" />
+            </StackPanel>
+        </DockPanel>
+        <views:TagPageMessage />
+    </StackPanel>
+</UserControl>

@@ -9,8 +9,9 @@ For classes, methods and in-depth guides, see the
 
 ## Where to start
 
-1. [Getting Started](02-getting-started.md): install the tools, then build and run the sample.
+1. [Getting Started](02-getting-started.md): install the tools, then build and run a sample.
 2. [Console Sample](../samples/01-console-sample.md): what the sample does and how its code works.
+3. [UI Sample](../samples/02-ui-sample.md): how to use NurApi in an application with a window.
 
 ## NuGet packages
 

@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+    <Border Classes="card">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="12,8">
+                <Button Classes="small" Command="{Binding SwitchPagesCommand}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconCog}" />
+                        <Panel>
+                            <TextBlock Text="Show settings" IsVisible="{Binding !ShowsPages}" />
+                            <TextBlock Text="Hide settings" IsVisible="{Binding ShowsPages}" />
+                        </Panel>
+                    </StackPanel>
+                </Button>
+                <TextBlock Classes="help" Text="{Binding Form.Summary}" VerticalAlignment="Center" />
+                <TextBlock Classes="help" Text="{Binding Filters.Summary}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Visible also without the pages, because reading them can fail -->
+            <TextBlock DockPanel.Dock="Bottom" Classes="problem" Text="{Binding Problem}" Margin="12,0,12,12" />
+
+            <!-- Buttons -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="12,0,12,12" HorizontalSpacing="12"
+                       IsVisible="{Binding ShowsPages}">
+                <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding CanChange}">
+                    <Button Classes="primary" Command="{Binding ApplyCommand}">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconSave}" />
+                            <TextBlock Text="Apply to reader" />
+                        </StackPanel>
+                    </Button>
+                    <Button Name="StoreButton">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconHdd}" />
+                            <TextBlock Text="Store to flash" />
+                        </StackPanel>
+                    </Button>
+                    <Button Name="ResetButton" Classes="outline-danger">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconUndo}" />
+                            <TextBlock Text="Factory reset" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Pages -->
+            <TabControl IsVisible="{Binding ShowsPages}" IsEnabled="{Binding CanChange}" Padding="12">
+                <TabItem Header="RF">
+                    <WrapPanel Classes="page" DataContext="{Binding Form}">
+                        <HeaderedContentControl Classes="field" Header="TX power">
+                            <views:ChoiceBox ItemsSource="{Binding PowerChoices}" SelectedValue="{Binding Settings.TxLevel}" Width="120" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="RF profile" IsVisible="{Binding HasRfProfile}">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:SettingsForm.ProfileChoices}" SelectedValue="{Binding Settings.RfProfile}" Width="150" />
+                        </HeaderedContentControl>
+                    </WrapPanel>
+                </TabItem>
+                <TabItem Header="Antennas">
+                    <WrapPanel Classes="page" DataContext="{Binding Form}">
+                        <HeaderedContentControl Classes="field" Header="Antennas in use">
+                            <ItemsControl ItemsSource="{Binding Antennas}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemSpacing="16" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsUsed}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Selected antenna">
+                            <views:ChoiceBox ItemsSource="{Binding SelectedAntennaChoices}" SelectedValue="{Binding Settings.SelectedAntenna}" Width="150" />
+                        </HeaderedContentControl>
+                    </WrapPanel>
+                </TabItem>
+                <TabItem Header="Filters">
+                    <views:FiltersView DataContext="{Binding Filters}" />
+                </TabItem>
+                <TabItem Header="Inventory read" IsVisible="{Binding Form.InventoryRead, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <WrapPanel Classes="page" DataContext="{Binding Form.InventoryRead}">
+                        <CheckBox Name="ReadBox" Content="Read tag memory during the inventory" IsChecked="{Binding Active}" />
+                        <HeaderedContentControl Classes="field" Header="Bank" IsEnabled="{Binding #ReadBox.IsChecked}">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:Choice.MemoryBanks}" SelectedValue="{Binding Bank}" Width="100" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Word address" IsEnabled="{Binding #ReadBox.IsChecked}">
+                            <NumericUpDown Value="{Binding Address}" Minimum="0" Maximum="100000" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Word count" IsEnabled="{Binding #ReadBox.IsChecked}">
+                            <NumericUpDown Value="{Binding Words}" Minimum="1" Maximum="32" />
+                        </HeaderedContentControl>
+                        <TextBlock Classes="help" Text="The inventory leaves out tags that do not have this memory." />
+                    </WrapPanel>
+                </TabItem>
+                <TabItem Header="RSSI and timeouts">
+                    <WrapPanel Classes="page" DataContext="{Binding Form}">
+                        <HeaderedContentControl Classes="field" Header="Inventory min (dBm)">
+                            <NumericUpDown Value="{Binding Settings.InventoryRssi.Min}" Minimum="-128" Maximum="0" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Inventory max (dBm)">
+                            <NumericUpDown Value="{Binding Settings.InventoryRssi.Max}" Minimum="-128" Maximum="0" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Read min (dBm)">
+                            <NumericUpDown Value="{Binding Settings.ReadRssi.Min}" Minimum="-128" Maximum="0" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Read max (dBm)">
+                            <NumericUpDown Value="{Binding Settings.ReadRssi.Max}" Minimum="-128" Maximum="0" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Write min (dBm)">
+                            <NumericUpDown Value="{Binding Settings.WriteRssi.Min}" Minimum="-128" Maximum="0" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Write max (dBm)">
+                            <NumericUpDown Value="{Binding Settings.WriteRssi.Max}" Minimum="-128" Maximum="0" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Read timeout (ms)">
+                            <NumericUpDown Value="{Binding Settings.ReadTimeoutMs}" Minimum="0" Maximum="2000" Increment="50" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Write timeout (ms)">
+                            <NumericUpDown Value="{Binding Settings.WriteTimeoutMs}" Minimum="0" Maximum="2000" Increment="50" />
+                        </HeaderedContentControl>
+                        <TextBlock Classes="help" Text="The reader ignores tags outside the limits. 0 means no limit." />
+                    </WrapPanel>
+                </TabItem>
+                <TabItem Header="Power save">
+                    <WrapPanel Classes="page" DataContext="{Binding Form}">
+                        <HeaderedContentControl Classes="field" Header="Pauses in the inventory">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:SettingsForm.PowerSaveChoices}" SelectedValue="{Binding Settings.PowerSave}" Width="240" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Sleep after (ms), at least 500, 0 for never" IsVisible="{Binding HasSleep}">
+                            <NumericUpDown Value="{Binding Settings.SleepAfterMs}" Minimum="0" Maximum="65535" Increment="500" />
+                        </HeaderedContentControl>
+                    </WrapPanel>
+                </TabItem>
+                <TabItem Header="Gen2X" IsVisible="{Binding Form.Gen2X, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <views:Gen2XView DataContext="{Binding Form.Gen2X}" />
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+    </Border>
+</UserControl>

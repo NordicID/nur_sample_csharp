@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+        xmlns:views="using:csharp_dotnet_ui_sample.Views"
+        x:Class="csharp_dotnet_ui_sample.Views.TagWindow"
+        x:DataType="vm:TagWindowViewModel"
+        Title="{Binding Tag.Epc, StringFormat='Tag {0}'}"
+        Icon="/Assets/icon.ico"
+        Width="820" Height="640"
+        MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="16" VerticalSpacing="12">
+        <DockPanel DockPanel.Dock="Top" HorizontalSpacing="12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top"
+                        IsEnabled="{Binding !Tag.IsBusy}">
+                <Label Target="PasswordBox" Padding="0" VerticalAlignment="Center">
+                    <TextBlock Classes="help" Text="Access password, if locked" />
+                </Label>
+                <TextBox Name="PasswordBox" Classes="mono" Text="{Binding Tag.AccessPassword}" PlaceholderText="0x12AB34CD" Width="120" />
+            </StackPanel>
+            <SelectableTextBlock Classes="mono" Text="{Binding Tag.Epc}" TextWrapping="Wrap"
+                                 FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- How the reader selects the tag -->
+        <StackPanel DockPanel.Dock="Top" Spacing="4" DataContext="{Binding Tag}">
+            <WrapPanel ItemSpacing="8" LineSpacing="8" IsEnabled="{Binding !IsBusy}">
+                <TextBlock Text="Select tag by" VerticalAlignment="Center" />
+                <views:ChoiceBox ItemsSource="{Binding SelectorChoices}" SelectedValue="{Binding SelectorKind}" Width="130"
+                                 IsEnabled="{Binding SelectorChoices.Count}" AutomationProperties.Name="Select tag by" />
+                <views:MaskView DataContext="{Binding CustomMask}" IsVisible="{Binding $parent[WrapPanel].((vm:OpenTag)DataContext).HasCustomMask}" />
+            </WrapPanel>
+            <TextBlock Classes="help" Text="{Binding SelectorHelp}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Button DockPanel.Dock="Bottom" Name="CloseButton" Content="Close" IsCancel="True" HorizontalAlignment="Right"
+                IsEnabled="{Binding !Tag.IsBusy}" />
+
+        <Border Classes="card">
+            <TabControl Padding="16" IsEnabled="{Binding !Tag.IsBusy}">
+                <TabItem Header="Identity">
+                    <views:TagIdentityView DataContext="{Binding Identity}" />
+                </TabItem>
+                <TabItem Header="Memory">
+                    <views:TagMemoryView DataContext="{Binding Memory}" />
+                </TabItem>
+                <TabItem Header="Signal" IsSelected="{Binding Signal.IsActive, Mode=OneWayToSource}">
+                    <views:TagSignalView DataContext="{Binding Signal}" />
+                </TabItem>
+                <TabItem Header="Security">
+                    <views:TagSecurityView DataContext="{Binding Security}" />
+                </TabItem>
+            </TabControl>
+        </Border>
+    </DockPanel>
+</Window>

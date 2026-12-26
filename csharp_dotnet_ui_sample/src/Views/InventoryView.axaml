@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             x:Class="csharp_dotnet_ui_sample.Views.InventoryView"
+             x:DataType="vm:InventoryViewModel">
+    <Grid ColumnDefinitions="*,250" ColumnSpacing="16" Margin="16">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12">
+
+            <StackPanel Spacing="12">
+                <views:SettingsView DataContext="{Binding Settings}" />
+
+                <!-- Controls -->
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                        <Button Command="{Binding RunOnceCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconBolt}" />
+                                <TextBlock Text="Single" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="primary" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconPlay}" />
+                                <TextBlock Text="Start inventory" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="outline-danger" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconStop}" />
+                                <TextBlock Text="Stop inventory" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ClearCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconTrash}" />
+                                <TextBlock Text="Clear" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding CanChangeSetup}">
+                        <HeaderedContentControl Classes="field" Header="Q">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.QChoices}" SelectedValue="{Binding Q}" Width="84" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Session">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.SessionChoices}" SelectedValue="{Binding Session}" Width="84" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Rounds">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.RoundsChoices}" SelectedValue="{Binding Rounds}" Width="84" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Target">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.TargetChoices}" SelectedValue="{Binding Target}" Width="84" />
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+
+            <TextBlock Grid.Row="1" Classes="problem" Text="{Binding Problem}" />
+
+            <!-- Summary of the last result -->
+            <DockPanel Grid.Row="2">
+                <Button DockPanel.Dock="Right" Classes="small" Command="{Binding SwitchChartCommand}">
+                    <Panel>
+                        <TextBlock Text="Show chart" IsVisible="{Binding !IsChartVisible}" />
+                        <TextBlock Text="Hide chart" IsVisible="{Binding IsChartVisible}" />
+                    </Panel>
+                </Button>
+                <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                    <TextBlock Classes="help" Text="{Binding Statistics.TagsInLastResult, StringFormat='Last result: {0} tags'}" />
+                    <TextBlock Classes="help" Text="{Binding Statistics.Collisions, StringFormat='Collisions: {0}'}" />
+                    <TextBlock Classes="help" Text="{Binding Statistics.Q, StringFormat='Q: {0}'}" />
+                    <TextBlock Classes="help" Text="Click a tag to open it." IsVisible="{Binding TagCount}" />
+                </StackPanel>
+            </DockPanel>
+
+            <views:LineChart Grid.Row="3" Height="170" XTitle="Time (s)" YTitle="Tags/s" Points="{Binding SpeedPoints}"
+                             IsVisible="{Binding IsChartVisible}" />
+
+            <!-- Tags -->
+            <Panel Grid.Row="4">
+                <DataGrid Name="TagTable" ItemsSource="{Binding Rows}" IsReadOnly="True" SelectionMode="Single"
+                          CanUserReorderColumns="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="EPC" Width="*" MinWidth="210" Binding="{Binding Tag.Identity.Epc}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="TID or data" Width="200" Binding="{Binding Tag.TidAndData}"
+                                            IsVisible="{Binding HasTidOrData, DataType=vm:InventoryViewModel}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="PC" Width="56" Binding="{Binding Tag.Identity.Pc, StringFormat=X4}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="RSSI" Width="60" Binding="{Binding Tag.Rssi}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="Avg" Width="56" Binding="{Binding Tag.AverageRssi, StringFormat=F0}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="Min" Width="56" Binding="{Binding Tag.MinRssi}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="Max" Width="56" Binding="{Binding Tag.MaxRssi}" />
+                        <DataGridTemplateColumn Header="Signal" Width="76" SortMemberPath="Tag.Signal">
+                            <DataTemplate x:DataType="vm:TagRow">
+                                <ProgressBar Value="{Binding Tag.Signal}" MinWidth="0" Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="Reads" Width="68" Binding="{Binding Tag.Reads}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="Antenna" Width="86" Binding="{Binding Tag.Antenna}" />
+                        <DataGridTextColumn x:DataType="vm:TagRow" Header="Last seen" Width="86" Binding="{Binding Tag.LastSeen, StringFormat=HH:mm:ss.f}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Classes="help" Text="{Binding EmptyText}" TextWrapping="Wrap" TextAlignment="Center"
+                           Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding !TagCount}" />
+            </Panel>
+        </Grid>
+
+        <!-- Statistics -->
+        <HeaderedContentControl Grid.Column="1" Classes="card" Header="Statistics" VerticalAlignment="Top">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0" Classes="help" Text="Tags per second" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Statistics.TagsPerSecond, StringFormat=F0}" />
+                <TextBlock Grid.Row="1" Classes="help" Text="Average" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Statistics.AverageTagsPerSecond, StringFormat=F0}" />
+                <TextBlock Grid.Row="2" Classes="help" Text="Top" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Statistics.TopTagsPerSecond, StringFormat=F0}" />
+                <TextBlock Grid.Row="3" Classes="help" Text="Tags found" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding TagCount}" />
+                <TextBlock Grid.Row="4" Classes="help" Text="All found in" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Statistics.AllFoundIn.TotalSeconds, StringFormat='{}{0:F1} s'}" />
+                <TextBlock Grid.Row="5" Classes="help" Text="Inventory time" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Statistics.Elapsed.TotalSeconds, StringFormat='{}{0:F1} s'}" />
+                <TextBlock Grid.Row="6" Classes="help" Text="Rounds" />
+                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Statistics.Rounds}" />
+                <TextBlock Grid.Row="7" Classes="help" Text="Total reads" />
+                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Statistics.Reads}" />
+            </Grid>
+        </HeaderedContentControl>
+    </Grid>
+</UserControl>

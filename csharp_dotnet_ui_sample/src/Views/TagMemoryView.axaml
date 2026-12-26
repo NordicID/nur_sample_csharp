@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:tags="using:csharp_dotnet_ui_sample.Tags"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.TagMemoryView"
+             x:DataType="vm:TagMemoryViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBox.word">
+            <Setter Property="Width" Value="60" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.changed">
+            <Setter Property="Background" Value="{DynamicResource BradyNavyTint}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBox.wrong">
+            <Setter Property="Foreground" Value="{DynamicResource DangerSoftFg}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel VerticalSpacing="12">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8">
+            <views:ChoiceBox ItemsSource="{x:Static vm:TagMemoryViewModel.Banks}" SelectedValue="{Binding Bank}" Width="130" VerticalAlignment="Center"
+                             AutomationProperties.Name="Memory bank" />
+            <Button Classes="primary" Command="{Binding ReadCommand}">
+                <StackPanel>
+                    <PathIcon Data="{StaticResource IconDownload}" />
+                    <TextBlock Text="Read" />
+                </StackPanel>
+            </Button>
+            <Button Classes="outline-danger" Command="{Binding WriteCommand}" IsVisible="{Binding CanEdit}">
+                <StackPanel>
+                    <PathIcon Data="{StaticResource IconSave}" />
+                    <TextBlock Text="Write changes" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="help" Text="{Binding BankHelp}" TextWrapping="Wrap" />
+        <views:TagPageMessage DockPanel.Dock="Top" />
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <!-- A bank can have thousands of words. This creates only the controls that can be seen. -->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Classes="help mono" Text="{Binding Address}" Width="36" VerticalAlignment="Center" />
+                            <ItemsControl ItemsSource="{Binding Words}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBox Classes="mono word" Classes.changed="{Binding IsChanged}"
+                                                 Classes.wrong="{Binding !IsValid}"
+                                                 Text="{Binding Digits}" MaxLength="{x:Static tags:WordRange.WordDigits}"
+                                                 IsReadOnly="{Binding !$parent[UserControl].((vm:TagMemoryViewModel)DataContext).CanEdit}"
+                                                 AutomationProperties.Name="{Binding Name}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

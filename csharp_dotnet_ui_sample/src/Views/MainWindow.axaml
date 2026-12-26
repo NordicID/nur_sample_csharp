@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+        xmlns:views="using:csharp_dotnet_ui_sample.Views"
+        x:Class="csharp_dotnet_ui_sample.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Brady C# sample application"
+        Icon="/Assets/icon.ico"
+        Width="1440" Height="900"
+        MinWidth="1280" MinHeight="640">
+    <DockPanel>
+
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Classes="header">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+                    <Border Classes="header-badge">
+                        <TextBlock Text="{Binding Sidebar.BadgeText}" FontSize="12" VerticalAlignment="Center" />
+                    </Border>
+                    <Button Classes="header-button" Command="{Binding SwitchThemeCommand}">
+                        <Panel>
+                            <StackPanel IsVisible="{Binding !IsDarkTheme}">
+                                <PathIcon Data="{StaticResource IconMoon}" />
+                                <TextBlock Text="Dark theme" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding IsDarkTheme}">
+                                <PathIcon Data="{StaticResource IconSun}" />
+                                <TextBlock Text="Light theme" />
+                            </StackPanel>
+                        </Panel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding $parent[Window].Title}"
+                           FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource BorderSubtle}"
+                BorderThickness="0,1,0,0"
+                Padding="16,5">
+            <TextBlock Classes="help" Text="{Binding Sidebar.StatusBarText}" />
+        </Border>
+
+        <!-- Sidebar -->
+        <Border DockPanel.Dock="Left"
+                Width="300"
+                Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource BorderSubtle}"
+                BorderThickness="0,0,1,0">
+            <views:SidebarView DataContext="{Binding Sidebar}" />
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl>
+            <TabItem Header="Inventory">
+                <views:InventoryView DataContext="{Binding Inventory}" />
+            </TabItem>
+            <TabItem Header="Diagnostics" IsSelected="{Binding Diagnostics.IsOpen, Mode=OneWayToSource}">
+                <views:DiagnosticsView DataContext="{Binding Diagnostics}" />
+            </TabItem>
+            <TabItem Header="Event log">
+                <views:EventLogView DataContext="{Binding EventLog}" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

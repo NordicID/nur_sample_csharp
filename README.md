@@ -27,7 +27,7 @@ The NurApi library is API framework in between your application and the physical
 - [NurApi C# API documentation](https://nordicid.github.io/nurapi-md-docs/): classes, methods and in-depth guides
 
 The guides are Markdown files in [docs/articles](docs/articles). To add an article, for example for a new sample,
-add a numbered file such as `docs/articles/samples/02-my-sample.md`; it is added to the site automatically.
+add a numbered file such as `docs/articles/samples/03-my-sample.md`; it is added to the site automatically.
 To preview the site (needs Python 3.8 or newer):
 
 ```
@@ -38,7 +38,13 @@ python -m http.server -d docs/output
 ## Samples
 - Simple multiplatform console app
 	- [csharp_dotnet_console_sample](csharp_dotnet_console_sample)
+- Desktop application with a graphical user interface: inventory, settings with Gen2X, tag access and diagnostics
+	- [csharp_dotnet_ui_sample](csharp_dotnet_ui_sample)
 - AvaloniaUI for FR22 (multiplatform) sample
 	- https://github.com/NordicID/fr22_samples/tree/master/5.%20AvaloniaUISample
 - BlazorServerSample for FR22 (multiplatform) sample
 	- https://github.com/NordicID/fr22_samples/tree/master/6.%20BlazorServerAppSample
+
+## License
+
+[MIT](LICENSE). The packages that the samples use have their own licenses.

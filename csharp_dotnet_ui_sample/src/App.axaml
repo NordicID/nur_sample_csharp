@@ -1,0 +1,26 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="csharp_dotnet_ui_sample.App"
+             RequestedThemeVariant="Light">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/Colors.axaml" />
+                <ResourceInclude Source="/Styles/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme DensityStyle="Compact">
+            <FluentTheme.Palettes>
+                <!-- The Fluent theme needs its own copy of these colours, because it makes others from them. -->
+                <ColorPaletteResources x:Key="Light" Accent="#012169" RegionColor="#FFFFFF" />
+                <ColorPaletteResources x:Key="Dark" Accent="#7AA0E8" RegionColor="#14171F" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <!-- After the Fluent theme, because the last one wins. -->
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="/Styles/Controls.axaml" />
+    </Application.Styles>
+</Application>

@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.TagSecurityView"
+             x:DataType="vm:TagSecurityViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="WrapPanel > Button">
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+        <Style Selector="HeaderedContentControl.field TextBox">
+            <Setter Property="Width" Value="130" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel VerticalSpacing="12">
+        <!-- At the bottom, where it can be seen although the page is scrolled -->
+        <views:TagPageMessage DockPanel.Dock="Bottom" />
+        <ScrollViewer>
+            <StackPanel Spacing="16">
+                <TextBlock Classes="help" TextWrapping="Wrap"
+                           Text="This page always selects the tag in the safest way, whatever is chosen above." />
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="section" Text="Passwords" />
+                    <WrapPanel Classes="page">
+                        <HeaderedContentControl Classes="field" Header="New access password">
+                            <TextBox Classes="mono" Text="{Binding NewAccessPassword}" PlaceholderText="0x12AB34CD" />
+                        </HeaderedContentControl>
+                        <Button Command="{Binding SetAccessPasswordCommand}" Content="Set access password" />
+                        <HeaderedContentControl Classes="field" Header="New kill password">
+                            <TextBox Classes="mono" Text="{Binding NewKillPassword}" PlaceholderText="0x12AB34CD" />
+                        </HeaderedContentControl>
+                        <Button Command="{Binding SetKillPasswordCommand}" Content="Set kill password" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="section" Text="Lock" />
+                    <WrapPanel Classes="page">
+                        <HeaderedContentControl Classes="field" Header="Memory">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:TagSecurityViewModel.Areas}" SelectedValue="{Binding Area}" Width="160" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="New state">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:TagSecurityViewModel.Actions}" SelectedValue="{Binding Action}" Width="180" />
+                        </HeaderedContentControl>
+                        <Button Classes="outline-danger" Command="{Binding LockCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconLock}" />
+                                <TextBlock Text="Lock" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding CheckLocksCommand}" Content="Check locks" />
+                    </WrapPanel>
+                    <TextBlock Classes="help" Text="{Binding LockHelp}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Locks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="130,*">
+                                    <TextBlock Classes="help" Text="{Binding Area}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding State}" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="section" Text="Kill" />
+                    <WrapPanel Classes="page">
+                        <HeaderedContentControl Classes="field" Header="Kill password">
+                            <TextBox Classes="mono" Text="{Binding KillPassword}" PlaceholderText="0x12AB34CD" />
+                        </HeaderedContentControl>
+                        <Button Classes="outline-danger" Command="{Binding KillCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconTrash}" />
+                                <TextBlock Text="Kill tag" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding CheckTagCommand}" Content="Check the tag" />
+                    </WrapPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

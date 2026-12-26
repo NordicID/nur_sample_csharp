@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inventory="using:csharp_dotnet_ui_sample.Inventory"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.Gen2XView"
+             x:DataType="inventory:Gen2XSettings">
+    <StackPanel Spacing="12">
+        <WrapPanel Classes="page">
+            <HeaderedContentControl Classes="field" Header="Tags that answer">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.InventoryModes}" SelectedValue="{Binding InventoryMode}" Width="170" />
+            </HeaderedContentControl>
+            <CheckBox Content="TagFocus" IsChecked="{Binding TagFocus}" />
+            <CheckBox Content="FastID" IsChecked="{Binding FastId}" />
+            <CheckBox Content="Power boost" IsChecked="{Binding PowerBoost}" />
+            <CheckBox Content="Accept CRC5 and CRC5+" IsChecked="{Binding AcceptCrc5}" />
+            <CheckBox Name="ProtectedModeBox" Content="Protected mode" IsChecked="{Binding ProtectedMode}" />
+            <HeaderedContentControl Classes="field" Header="PIN (hexadecimal)" IsVisible="{Binding #ProtectedModeBox.IsChecked}">
+                <TextBox Classes="mono" Text="{Binding Pin}" PasswordChar="•" MaxLength="8" Width="110" />
+            </HeaderedContentControl>
+            <CheckBox Name="ScanIdBox" Content="ScanID" IsChecked="{Binding ScanId}" />
+        </WrapPanel>
+        <WrapPanel Classes="page" IsVisible="{Binding #ScanIdBox.IsChecked}">
+            <HeaderedContentControl Classes="field" Header="Code">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.ScanCodes}" SelectedValue="{Binding ScanCode}" Width="110" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="field" Header="Collision resolution">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.CollisionResolutions}" SelectedValue="{Binding ScanCollisionResolution}" Width="120" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="field" Header="Protection">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.Protections}" SelectedValue="{Binding ScanProtection}" Width="100" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="field" Header="ID in the answer">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.IdTypes}" SelectedValue="{Binding ScanIdType}" Width="160" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="field" Header="Tags">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.Cryptos}" SelectedValue="{Binding ScanCrypto}" Width="110" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="field" Header="App ID size">
+                <views:ChoiceBox ItemsSource="{x:Static vm:Gen2XChoices.AppIdSizes}" SelectedValue="{Binding ScanAppIdSize}" Width="100" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="field" Header="App ID (hexadecimal)">
+                <TextBox Classes="mono" Text="{Binding ScanAppId}" MaxLength="8" Width="110" />
+            </HeaderedContentControl>
+        </WrapPanel>
+        <TextBlock Classes="help" TextWrapping="Wrap"
+                   Text="Use TagFocus with session 1. FastID adds the TID of the tag to the result. With only Gen2X tags, other tags do not answer." />
+    </StackPanel>
+</UserControl>

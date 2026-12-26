@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             x:Class="csharp_dotnet_ui_sample.Views.TagPageMessage"
+             x:DataType="vm:TagPage">
+    <Panel>
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+        <TextBlock Classes="problem" Text="{Binding Problem}" />
+    </Panel>
+</UserControl>

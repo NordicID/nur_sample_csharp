@@ -82,6 +82,7 @@
                         <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0">
                             <ContentPresenter Name="PART_ContentPresenter"
                                               Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
                                               Margin="{TemplateBinding Padding}" />
                         </Border>
                     </DockPanel>
@@ -188,6 +189,7 @@
         <Setter Property="PlaceholderForeground" Value="{DynamicResource FgSecondary}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource BradyNavy}" />
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource FgOnNavy}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="CheckBox">
         <Setter Property="CornerRadius" Value="3" />

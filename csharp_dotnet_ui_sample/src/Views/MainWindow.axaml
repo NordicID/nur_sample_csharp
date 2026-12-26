@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+        xmlns:views="using:csharp_dotnet_ui_sample.Views"
         x:Class="csharp_dotnet_ui_sample.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Brady C# sample application"
@@ -14,7 +15,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
                     <Border Classes="header-badge">
-                        <TextBlock Text="Disconnected" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding BadgeText}" FontSize="12" VerticalAlignment="Center" />
                     </Border>
                     <Button Classes="header-button" Command="{Binding SwitchThemeCommand}">
                         <Panel>
@@ -40,7 +41,7 @@
                 BorderBrush="{DynamicResource BorderSubtle}"
                 BorderThickness="0,1,0,0"
                 Padding="16,5">
-            <TextBlock Classes="help" Text="No reader connected" />
+            <TextBlock Classes="help" Text="{Binding StatusBarText}" />
         </Border>
 
         <!-- Sidebar -->
@@ -49,13 +50,7 @@
                 Background="{DynamicResource Surface}"
                 BorderBrush="{DynamicResource BorderSubtle}"
                 BorderThickness="0,0,1,0">
-            <ScrollViewer>
-                <StackPanel Margin="16" Spacing="16">
-                    <HeaderedContentControl Classes="card" Header="Connection">
-                        <TextBlock Text="Disconnected" />
-                    </HeaderedContentControl>
-                </StackPanel>
-            </ScrollViewer>
+            <views:SidebarView DataContext="{Binding Sidebar}" />
         </Border>
 
         <!-- Tabs -->

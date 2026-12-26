@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using csharp_dotnet_ui_sample.Reader;
 using csharp_dotnet_ui_sample.ViewModels;
 using csharp_dotnet_ui_sample.Views;
 
@@ -20,7 +21,18 @@ public class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel() };
+            // Adds USB and serial ports to NurApi. It has only network connections itself.
+            NordicID.NurApi.USBTransport.Support.Init();
+            NurApiDotNet.SerialTransport.Support.Init();
+
+            var session = new ReaderSession();
+            var discovery = new ReaderDiscovery();
+            desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel(session, discovery) };
+            desktop.Exit += (_, _) =>
+            {
+                discovery.Stop();
+                session.Dispose();
+            };
         }
 
         base.OnFrameworkInitializationCompleted();

@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:reader="using:csharp_dotnet_ui_sample.Reader"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             x:Class="csharp_dotnet_ui_sample.Views.SidebarView"
+             x:DataType="vm:SidebarViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <HeaderedContentControl Classes="card" Header="Connection">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{Binding StateText}" />
+                    <TextBlock Classes="mono" Text="{Binding Status.Address.Text, FallbackValue={x:Null}}"
+                               TextWrapping="Wrap" IsVisible="{Binding !IsDisconnected}" />
+                    <TextBlock Classes="problem" Text="{Binding Problem}"
+                               IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <StackPanel Spacing="4" IsVisible="{Binding IsDisconnected}">
+                        <Label Target="AddressBox" Padding="0">
+                            <TextBlock Classes="help" Text="Reader address" />
+                        </Label>
+                        <TextBox Name="AddressBox" Classes="mono" Text="{Binding AddressInput}"
+                                 PlaceholderText="tcp://192.168.1.110">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding ConnectToInputCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <TextBlock Classes="help" TextWrapping="Wrap"
+                                   Text="Type tcp:// and the network address, or a port such as COM7." />
+                    </StackPanel>
+                    <Button Classes="primary" Command="{Binding ConnectToInputCommand}"
+                            IsVisible="{Binding IsDisconnected}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconPlug}" />
+                            <TextBlock Text="Connect" />
+                        </StackPanel>
+                    </Button>
+
+                    <CheckBox Content="Reconnect automatically" IsChecked="{Binding ReconnectAutomatically}" />
+                    <Button Classes="outline-danger" Command="{Binding DisconnectCommand}"
+                            IsVisible="{Binding !IsDisconnected}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconPowerOff}" />
+                            <TextBlock Text="Disconnect" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </HeaderedContentControl>
+
+            <HeaderedContentControl Classes="card" Header="Readers found" IsVisible="{Binding IsDisconnected}">
+                <Panel>
+                    <TextBlock Classes="help" TextWrapping="Wrap" IsVisible="{Binding !FoundReaders.Count}"
+                               Text="No readers found yet. Check that the reader is on, or type its address." />
+                    <ItemsControl ItemsSource="{Binding FoundReaders}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="reader:FoundReader">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="help" Text="{Binding Address.Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="small" Content="Connect" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{Binding Name, StringFormat='Connect to {0}'}"
+                                            Command="{Binding $parent[UserControl].((vm:SidebarViewModel)DataContext).ConnectToCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Panel>
+            </HeaderedContentControl>
+
+            <!-- The content is empty when no reader is connected. -->
+            <HeaderedContentControl Classes="card" Header="Reader" Content="{Binding Status.Details}"
+                                    IsVisible="{Binding Status.Details, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <HeaderedContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="reader:ReaderDetails">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                            <TextBlock Grid.Row="0" Classes="help" Text="Name" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="1" Classes="help" Text="Module serial" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ModuleSerial}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="2" Classes="help" Text="Firmware" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Firmware}" />
+                            <TextBlock Grid.Row="3" Classes="help" Text="Module" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Module}" />
+                            <TextBlock Grid.Row="4" Classes="help" Text="Antennas" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AntennaCount}" />
+                            <TextBlock Grid.Row="5" Classes="help" Text="GPIO" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding GpioCount}" />
+                        </Grid>
+                    </DataTemplate>
+                </HeaderedContentControl.ContentTemplate>
+            </HeaderedContentControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

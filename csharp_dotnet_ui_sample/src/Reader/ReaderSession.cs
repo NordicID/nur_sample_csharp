@@ -54,11 +54,12 @@ public sealed class ReaderSession : IDisposable
             try
             {
                 _api.Connect(address.Uri);
-                Publish(new ReaderStatus(ReaderState.Connected, address));
+                Publish(new ReaderStatus(ReaderState.Connected, address, ReaderDetails.Read(_api)));
             }
-            catch (NurApiException)
+            catch (Exception) // NurApi passes on the exceptions of a port or a socket as they are
             {
-                Publish(new ReaderStatus(ReaderState.Disconnected, address, "Connecting failed. Check that the reader"
+                _api.Disconnect(); // the connection can be open, if only reading the details failed
+                Publish(new ReaderStatus(ReaderState.Disconnected, address, Problem: "Connecting failed. Check that the reader"
                     + " is on, that the address is correct and that no other program uses the reader."));
             }
         });
@@ -137,7 +138,14 @@ public sealed class ReaderSession : IDisposable
         else if (_status.State == ReaderState.Reconnecting && _api.IsConnected())
         {
             _api.AutoReconnect = false;
-            Publish(new ReaderStatus(ReaderState.Connected, _status.Address));
+            try
+            {
+                Publish(new ReaderStatus(ReaderState.Connected, _status.Address, ReaderDetails.Read(_api)));
+            }
+            catch (Exception) // the connection was lost again
+            {
+                HandleLostConnection();
+            }
         }
     }
 
@@ -155,7 +163,7 @@ public sealed class ReaderSession : IDisposable
         {
             _api.Ping();
         }
-        catch (Exception) // NurApi passes on the exceptions of a port or a socket as they are
+        catch (Exception) // a timeout, or an exception of the port or the socket
         {
             HandleLostConnection();
         }
@@ -166,14 +174,14 @@ public sealed class ReaderSession : IDisposable
         _api.Disconnect(); // NurApi can still think that it is connected
         if (_reconnectAutomatically)
         {
-            Publish(new ReaderStatus(ReaderState.Reconnecting, _status.Address, ConnectionLost));
+            Publish(new ReaderStatus(ReaderState.Reconnecting, _status.Address, Problem: ConnectionLost));
             // Now NurApi returns at once, and tries until it succeeds or Disconnect() is called.
             _api.AutoReconnect = true;
             _api.Connect();
         }
         else
         {
-            Publish(new ReaderStatus(ReaderState.Disconnected, _status.Address, ConnectionLost));
+            Publish(new ReaderStatus(ReaderState.Disconnected, _status.Address, Problem: ConnectionLost));
         }
     }
 

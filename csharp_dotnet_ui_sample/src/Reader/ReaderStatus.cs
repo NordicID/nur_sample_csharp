@@ -16,5 +16,18 @@ public enum ReaderState
 /// </summary>
 /// <param name="State">The step of the connection.</param>
 /// <param name="Address">The reader that was connected last, or null if there has not been any.</param>
+/// <param name="Details">The connected reader. It is null in all other states.</param>
 /// <param name="Problem">What went wrong, as a text for the user, or null.</param>
-public sealed record ReaderStatus(ReaderState State, ReaderAddress? Address = null, string? Problem = null);
+public sealed record ReaderStatus(
+    ReaderState State, ReaderAddress? Address = null, ReaderDetails? Details = null, string? Problem = null)
+{
+    /// <summary>
+    /// The state for the user.
+    /// </summary>
+    public string StateText => State switch
+    {
+        ReaderState.Connecting => "Connecting…",
+        ReaderState.Reconnecting => "Reconnecting…",
+        _ => State.ToString()
+    };
+}

@@ -10,6 +10,8 @@
         <!-- The first font that the computer has is used: Windows, then Linux. -->
         <FontFamily x:Key="TextFont">Segoe UI, Noto Sans, DejaVu Sans, sans-serif</FontFamily>
         <FontFamily x:Key="MonoFont">Consolas, DejaVu Sans Mono, monospace</FontFamily>
+        <SolidColorBrush x:Key="HeaderControlBg" Color="#26FFFFFF" />
+        <SolidColorBrush x:Key="HeaderControlHover" Color="#40FFFFFF" />
         <!-- Placeholder texts have their own colour below, so do not fade them too. -->
         <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
         <!--
@@ -142,6 +144,37 @@
         <Setter Property="Height" Value="12" />
     </Style>
 
+    <!-- The header. It is dark in both themes, so its white is fixed. -->
+
+    <Style Selector="Border.header">
+        <Setter Property="Background" Value="{DynamicResource HeaderBg}" />
+        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="TextElement.Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border.header-badge">
+        <Setter Property="Background" Value="{StaticResource HeaderControlBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlHover}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Padding" Value="12,5" />
+    </Style>
+    <Style Selector="Button.header-button">
+        <Setter Property="Background" Value="{StaticResource HeaderControlBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlHover}" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="White" BorderThickness="2" CornerRadius="15" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.header-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource HeaderControlHover}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlHover}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
     <!-- Text fields, lists and check boxes -->
 
     <Style Selector="TextBox, ComboBox">
@@ -200,10 +233,14 @@
             </ControlTemplate>
         </Setter>
     </Style>
+    <!-- Puts the line of the selected tab over the line of the row. Replaces a margin of the Fluent theme. -->
+    <Style Selector="TabControl[TabStripPlacement=Top] /template/ ItemsPresenter#PART_ItemsPresenter">
+        <Setter Property="Margin" Value="0,0,0,-1" />
+    </Style>
     <Style Selector="TabItem">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource FgSecondary}" />
-        <Setter Property="Height" Value="42" />
+        <Setter Property="Height" Value="41" />
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="Template">
             <ControlTemplate>

@@ -4,6 +4,74 @@
         x:Class="csharp_dotnet_ui_sample.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Brady C# sample application"
+        Icon="/Assets/icon.ico"
         Width="1440" Height="900"
         MinWidth="1280" MinHeight="640">
+    <DockPanel>
+
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Classes="header">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+                    <Border Classes="header-badge">
+                        <TextBlock Text="Disconnected" FontSize="12" VerticalAlignment="Center" />
+                    </Border>
+                    <Button Classes="header-button" Command="{Binding SwitchThemeCommand}">
+                        <Panel>
+                            <StackPanel IsVisible="{Binding !IsDarkTheme}" Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource IconMoon}" />
+                                <TextBlock Text="Dark theme" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding IsDarkTheme}" Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource IconSun}" />
+                                <TextBlock Text="Light theme" />
+                            </StackPanel>
+                        </Panel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding $parent[Window].Title}"
+                           FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource BorderSubtle}"
+                BorderThickness="0,1,0,0"
+                Padding="16,5">
+            <TextBlock Classes="help" Text="No reader connected" />
+        </Border>
+
+        <!-- Sidebar -->
+        <Border DockPanel.Dock="Left"
+                Width="300"
+                Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource BorderSubtle}"
+                BorderThickness="0,0,1,0">
+            <ScrollViewer>
+                <StackPanel Margin="16" Spacing="16">
+                    <HeaderedContentControl Classes="card" Header="Connection">
+                        <TextBlock Text="Disconnected" />
+                    </HeaderedContentControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl>
+            <TabItem Header="Inventory">
+                <TextBlock Classes="help" Text="Connect a reader to read tags."
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </TabItem>
+            <TabItem Header="Diagnostics">
+                <TextBlock Classes="help" Text="Connect a reader to see its diagnostics."
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </TabItem>
+            <TabItem Header="Event log">
+                <TextBlock Classes="help" Text="No lines to show."
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

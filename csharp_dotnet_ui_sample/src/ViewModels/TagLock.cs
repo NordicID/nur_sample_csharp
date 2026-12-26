@@ -15,6 +15,7 @@ public sealed record TagLock(string Area, string State)
             LockState.Open => "Open, or permanently writable. The tag cannot tell which.",
             LockState.Secured => "Secured with the access password.",
             LockState.PermanentlyLocked => "Permanently locked.",
+            LockState.Unknown => "Not known, because the check failed. Move the tag closer and check again.",
             _ => "Locked. If the tag has an access password, enter it to see if this is permanent."
         };
     }

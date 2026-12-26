@@ -214,7 +214,7 @@ public partial class InventoryViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            Problem = $"Reading the settings failed. {ReaderError.Describe(e)}";
+            ShowSetupProblem("Reading the settings failed.", e);
         }
     }
 
@@ -232,7 +232,15 @@ public partial class InventoryViewModel : ObservableObject
         catch (Exception e)
         {
             await ReadSetupAsync(); // shows the value that the reader still has
-            Problem = $"Changing the setting failed. {ReaderError.Describe(e)}";
+            ShowSetupProblem("Changing the setting failed.", e);
+        }
+    }
+
+    private void ShowSetupProblem(string failure, Exception reason)
+    {
+        if (_session.Status.State == ReaderState.Connected) // otherwise the sidebar tells what has happened
+        {
+            Problem = $"{failure} {ReaderError.Describe(reason)}";
         }
     }
 

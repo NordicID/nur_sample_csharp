@@ -106,7 +106,8 @@ Depending on the settings, antennas and region, it can take over 10 seconds.
 
 In a stream the reader runs inventories continuously and reports tags through
 `InventoryStreamEvent`. Use it to follow tags as they come and go, or to read large numbers of tags.
-Do not send other commands to the reader while a stream is running.
+Do not read or write tags while a stream is running, or start another inventory: stop the stream first. Commands that
+do not use the radio, such as `Ping()`, work during a stream, but many of them make the inventory slower.
 
 The event handler shows three things to copy into your own application:
 

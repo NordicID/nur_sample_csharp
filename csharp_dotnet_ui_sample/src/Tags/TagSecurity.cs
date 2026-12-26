@@ -59,7 +59,8 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
         {
             throw new TagException("Setting the password failed, and the tag can have only the first half of the new one."
                 + $" {TagError.Explain(e)} Then set it again. If the access password is not right any more, try the first"
-                + " half of the new password together with the second half of the old one, as 8 hexadecimal digits.",
+                + " half of the new password together with the second half of the old one, as 0x and 8"
+                + " hexadecimal digits.",
                 canHaveChangedTag: true, e);
         }
         TagPassword other = which == TagPassword.Kill ? TagPassword.Access : TagPassword.Kill;
@@ -107,15 +108,22 @@ public sealed class TagSecurity(NurApi api, TagId tag, uint password)
         {
             return LockState.Missing;
         }
-        if (CanUse(area, Select(0)))
+        try
         {
-            return LockState.Open;
+            if (CanUse(area, Select(0)))
+            {
+                return LockState.Open;
+            }
+            if (password == 0)
+            {
+                return LockState.Locked;
+            }
+            return CanUse(area, Select(password)) ? LockState.Secured : LockState.PermanentlyLocked;
         }
-        if (password == 0)
+        catch (Exception e) when (!TagError.IsReaderGone(e))
         {
-            return LockState.Locked;
+            return LockState.Unknown; // so that the user still gets to know the locks of the other areas
         }
-        return CanUse(area, Select(password)) ? LockState.Secured : LockState.PermanentlyLocked;
     }
 
     /// <summary>

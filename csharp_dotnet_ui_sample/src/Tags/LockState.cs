@@ -15,5 +15,7 @@ public enum LockState
     /// <summary>Not usable even with the access password.</summary>
     PermanentlyLocked,
     /// <summary>Not usable without a password. The access password was not given, so it can be locked permanently.</summary>
-    Locked
+    Locked,
+    /// <summary>The tag answered, but trying to use this memory failed for another reason than a lock.</summary>
+    Unknown
 }

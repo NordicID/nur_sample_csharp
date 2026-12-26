@@ -13,6 +13,11 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 public partial class GpioViewModel : ObservableObject
 {
     private readonly ReaderSession _session;
+    private int _commandsGoingOn;
+    /// <summary>
+    /// A pin has changed while the pins were read, so the result can have its old level.
+    /// </summary>
+    private bool _isOutdated;
 
     public GpioViewModel(ReaderSession session)
     {
@@ -65,6 +70,7 @@ public partial class GpioViewModel : ObservableObject
 
     private async Task ShowPinsAsync(Func<NurApi, IReadOnlyList<GpioPin>> command, string failure)
     {
+        _commandsGoingOn++;
         try
         {
             Pins = await _session.RunAsync(command);
@@ -73,11 +79,22 @@ public partial class GpioViewModel : ObservableObject
         catch (Exception e)
         {
             Problem = $"{failure} {ReaderError.Describe(e)}";
+            return;
+        }
+        finally
+        {
+            _commandsGoingOn--;
+        }
+        if (_isOutdated && _commandsGoingOn == 0 && IsActive) // once for all changes, as a pin can change very fast
+        {
+            _isOutdated = false;
+            _ = RefreshAsync();
         }
     }
 
     private void ShowChange(int index, bool isOn)
     {
+        _isOutdated |= _commandsGoingOn > 0;
         Pins = Pins.Select(pin => pin.Index == index ? pin with { IsOn = isOn } : pin).ToList();
     }
 }

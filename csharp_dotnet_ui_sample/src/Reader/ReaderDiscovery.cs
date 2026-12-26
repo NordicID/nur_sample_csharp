@@ -23,7 +23,9 @@ public sealed class ReaderDiscovery
     private bool _running;
 
     /// <summary>
-    /// Gives all readers that are visible now, each time when that has changed. It is raised on a background thread.
+    /// Gives all readers that are visible now, each time when that has changed. It is raised on a background thread,
+    /// or by <see cref="Stop"/> on the thread of its caller. A handler must return at once, because the search waits
+    /// for it.
     /// </summary>
     public event Action<IReadOnlyList<FoundReader>>? ReadersChanged;
 

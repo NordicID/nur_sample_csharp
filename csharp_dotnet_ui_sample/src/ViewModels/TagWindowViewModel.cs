@@ -17,6 +17,7 @@ public class TagWindowViewModel
         Tag = new OpenTag(session, record);
         Identity = new TagIdentityViewModel(Tag, ask, epcReplaced);
         Memory = new TagMemoryViewModel(Tag);
+        Signal = new TagSignalViewModel(Tag);
     }
 
     public OpenTag Tag { get; }
@@ -24,4 +25,6 @@ public class TagWindowViewModel
     public TagIdentityViewModel Identity { get; }
 
     public TagMemoryViewModel Memory { get; }
+
+    public TagSignalViewModel Signal { get; }
 }

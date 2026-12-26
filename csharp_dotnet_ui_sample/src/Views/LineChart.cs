@@ -11,20 +11,28 @@ using ScottPlot.TickGenerators;
 namespace csharp_dotnet_ui_sample.Views;
 
 /// <summary>
-/// A line chart of the last minute. ScottPlot does not know the themes of the application, so this gives it the colours.
+/// A line chart of the latest values. ScottPlot does not know the themes of the application, so this gives it the colours.
 /// </summary>
-public class TimeChart : AvaPlot
+public class LineChart : AvaPlot
 {
     public static readonly StyledProperty<IReadOnlyList<ChartPoint>> PointsProperty =
-        AvaloniaProperty.Register<TimeChart, IReadOnlyList<ChartPoint>>(nameof(Points), []);
+        AvaloniaProperty.Register<LineChart, IReadOnlyList<ChartPoint>>(nameof(Points), []);
 
     public static readonly StyledProperty<string> YTitleProperty =
-        AvaloniaProperty.Register<TimeChart, string>(nameof(YTitle), "");
+        AvaloniaProperty.Register<LineChart, string>(nameof(YTitle), "");
 
-    public TimeChart()
+    public static readonly StyledProperty<string> XTitleProperty =
+        AvaloniaProperty.Register<LineChart, string>(nameof(XTitle), "");
+
+    public static readonly StyledProperty<double> YMinProperty =
+        AvaloniaProperty.Register<LineChart, double>(nameof(YMin));
+
+    public static readonly StyledProperty<double?> YMaxProperty =
+        AvaloniaProperty.Register<LineChart, double?>(nameof(YMax));
+
+    public LineChart()
     {
         UserInputProcessor.Disable(); // the mouse would move the axes, and the next point would move them back
-        Plot.Axes.Bottom.Label.Text = "Time (s)";
         Plot.Axes.Bottom.TickGenerator = new NumericFixedInterval(10);
         foreach (IAxis axis in (IAxis[])[Plot.Axes.Bottom, Plot.Axes.Left])
         {
@@ -44,6 +52,27 @@ public class TimeChart : AvaPlot
     {
         get => GetValue(YTitleProperty);
         set => SetValue(YTitleProperty, value);
+    }
+
+    public string XTitle
+    {
+        get => GetValue(XTitleProperty);
+        set => SetValue(XTitleProperty, value);
+    }
+
+    public double YMin
+    {
+        get => GetValue(YMinProperty);
+        set => SetValue(YMinProperty, value);
+    }
+
+    /// <summary>
+    /// The end of the Y axis. Without it, the axis becomes longer with the values.
+    /// </summary>
+    public double? YMax
+    {
+        get => GetValue(YMaxProperty);
+        set => SetValue(YMaxProperty, value);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -71,6 +100,7 @@ public class TimeChart : AvaPlot
         Plot.DataBackground.Color = ThemeColor("Surface");
         Plot.Grid.MajorLineColor = ThemeColor("BorderSubtle");
         Plot.Axes.Color(ThemeColor("FgSecondary"));
+        Plot.Axes.Bottom.Label.Text = XTitle;
         Plot.Axes.Left.Label.Text = YTitle;
 
         Plot.Clear();
@@ -79,9 +109,9 @@ public class TimeChart : AvaPlot
             ThemeColor("ChartLine1"));
         line.LineWidth = 2;
 
-        double end = Math.Max(ChartPoint.SecondsShown, Points.Count == 0 ? 0 : Points[^1].X);
-        double highest = Points.Count == 0 ? 0 : Points.Max(point => point.Y);
-        Plot.Axes.SetLimits(end - ChartPoint.SecondsShown, end, 0, Math.Max(10, highest * 1.1));
+        double end = Math.Max(ChartPoint.Shown, Points.Count == 0 ? 0 : Points[^1].X);
+        double yMax = YMax ?? Math.Max(10, Points.Select(point => point.Y).DefaultIfEmpty().Max() * 1.1);
+        Plot.Axes.SetLimits(end - ChartPoint.Shown, end, YMin, yMax);
         Refresh();
     }
 

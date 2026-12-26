@@ -74,7 +74,7 @@
                 </StackPanel>
             </DockPanel>
 
-            <views:TimeChart Grid.Row="3" Height="170" YTitle="Tags/s" Points="{Binding SpeedPoints}"
+            <views:LineChart Grid.Row="3" Height="170" XTitle="Time (s)" YTitle="Tags/s" Points="{Binding SpeedPoints}"
                              IsVisible="{Binding IsChartVisible}" />
 
             <!-- Tags -->

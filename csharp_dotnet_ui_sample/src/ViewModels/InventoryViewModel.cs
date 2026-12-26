@@ -252,7 +252,7 @@ public partial class InventoryViewModel : ObservableObject
         if (IsRunning)
         {
             double now = Statistics.Elapsed.TotalSeconds;
-            SpeedPoints = [.. SpeedPoints.Where(point => point.X > now - ChartPoint.SecondsShown),
+            SpeedPoints = [.. SpeedPoints.Where(point => point.X > now - ChartPoint.Shown),
                 new ChartPoint(now, Statistics.TagsPerSecond)];
         }
     }

@@ -146,6 +146,17 @@ public partial class OpenTag : ObservableObject
     }
 
     /// <summary>
+    /// Measures the signal strength of the identified tag once, in dBm. This does not make the tag busy, so the user can
+    /// go on using the window.
+    /// </summary>
+    public Task<int> MeasureRssiAsync()
+    {
+        TagId tag = Id!;
+        TagSelector selector = Selector!;
+        return _session.RunAsync(api => new TagAccess(api, tag, selector, password: 0).MeasureRssi());
+    }
+
+    /// <summary>
     /// Shows that the tag has got a new EPC.
     /// </summary>
     public void SetNewId(TagId tag)

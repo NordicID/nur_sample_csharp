@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.TagSignalView"
+             x:DataType="vm:TagSignalViewModel">
+    <DockPanel VerticalSpacing="12">
+        <TextBlock DockPanel.Dock="Top" Classes="mono" Text="{Binding CurrentText}" FontSize="16" FontWeight="Bold" />
+        <TextBlock DockPanel.Dock="Top" Classes="problem" Text="{Binding Problem}"
+                   IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16">
+            <TextBlock Classes="help" Text="{Binding AverageText, StringFormat='Average: {0}'}" />
+            <TextBlock Classes="help" Text="{Binding MinText, StringFormat='Min: {0}'}" />
+            <TextBlock Classes="help" Text="{Binding MaxText, StringFormat='Max: {0}'}" />
+        </StackPanel>
+        <views:LineChart XTitle="Measurement" YTitle="dBm" YMin="-90" YMax="-10" Points="{Binding Points}" />
+    </DockPanel>
+</UserControl>

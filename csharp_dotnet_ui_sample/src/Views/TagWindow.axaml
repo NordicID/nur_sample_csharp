@@ -53,6 +53,9 @@
                 <TabItem Header="Memory">
                     <views:TagMemoryView DataContext="{Binding Memory}" />
                 </TabItem>
+                <TabItem Header="Signal" IsSelected="{Binding Signal.IsActive, Mode=OneWayToSource}">
+                    <views:TagSignalView DataContext="{Binding Signal}" />
+                </TabItem>
             </TabControl>
         </Border>
     </DockPanel>

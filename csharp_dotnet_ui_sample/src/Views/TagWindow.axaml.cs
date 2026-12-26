@@ -13,6 +13,7 @@ public partial class TagWindow : Window
         InitializeComponent();
         CloseButton.Click += (_, _) => Close();
         Opened += (_, _) => ViewModel.Identity.ReadCommand.Execute(null);
+        Closed += (_, _) => ViewModel.Signal.IsActive = false;
     }
 
     private TagWindowViewModel ViewModel => (TagWindowViewModel)DataContext!;

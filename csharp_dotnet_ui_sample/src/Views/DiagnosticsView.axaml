@@ -43,6 +43,7 @@
                         <HeaderedContentControl Classes="card" Header="Device info">
                             <views:NamedValuesView ItemsSource="{Binding DeviceValues}" />
                         </HeaderedContentControl>
+                        <views:RadioTestView DataContext="{Binding RadioTest}" />
                     </StackPanel>
                 </Grid>
             </StackPanel>

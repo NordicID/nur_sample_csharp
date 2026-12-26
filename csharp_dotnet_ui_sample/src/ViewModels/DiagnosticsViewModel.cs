@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using csharp_dotnet_ui_sample.Diagnostics;
+using csharp_dotnet_ui_sample.Inventory;
 using csharp_dotnet_ui_sample.Reader;
 using NurApiDotNet;
 
@@ -20,15 +21,18 @@ public partial class DiagnosticsViewModel : ObservableObject
     private readonly DispatcherTimer _refreshTimer = new() { Interval = RefreshInterval };
     private bool _isReadingHealth;
 
-    public DiagnosticsViewModel(ReaderSession session)
+    public DiagnosticsViewModel(ReaderSession session, InventoryService inventory)
     {
         _session = session;
         Gpio = new GpioViewModel(session);
+        RadioTest = new RadioTestViewModel(session, inventory);
         _refreshTimer.Tick += (_, _) => _ = ReadHealthAsync();
         session.StatusChanged += status => Dispatcher.UIThread.Post(() => Reader = status.Details);
     }
 
     public GpioViewModel Gpio { get; }
+
+    public RadioTestViewModel RadioTest { get; }
 
     /// <summary>
     /// True while the user sees this tab.
@@ -101,11 +105,16 @@ public partial class DiagnosticsViewModel : ObservableObject
     {
         HealthValues = DeviceValues = []; // they can be of another reader
         Message = Problem = null;
+        RadioTest.Clear();
         Update();
     }
 
     partial void OnIsOpenChanged(bool value)
     {
+        if (!value)
+        {
+            RadioTest.TestAntennasCancelCommand.Execute(null); // the commands of the other tabs would wait for it
+        }
         Update();
     }
 

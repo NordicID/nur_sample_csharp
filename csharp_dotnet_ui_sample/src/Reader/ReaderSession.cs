@@ -74,6 +74,12 @@ public sealed class ReaderSession : IDisposable
     public ReaderStatus Status => _status;
 
     /// <summary>
+    /// Is cancelled when the connection must close. A long command has to watch it, because closing waits for the
+    /// command. Take it before giving the command to <see cref="RunAsync{T}"/>.
+    /// </summary>
+    public CancellationToken Closing => _attempt.Token;
+
+    /// <summary>
     /// Connects to a reader. If another one is connected, that connection is closed first. The result comes with
     /// <see cref="StatusChanged"/>.
     /// </summary>

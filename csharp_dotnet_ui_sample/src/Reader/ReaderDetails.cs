@@ -12,9 +12,10 @@ namespace csharp_dotnet_ui_sample.Reader;
 /// <param name="AntennaCount">The number of antennas and antenna connectors.</param>
 /// <param name="GpioCount">The number of input and output lines.</param>
 /// <param name="HasHealthReport">Whether it can tell its temperature and its errors.</param>
+/// <param name="CanScanChannels">Whether it can measure the signals of other devices.</param>
 public sealed record ReaderDetails(
     string Name, string ModuleSerial, string Firmware, string Module, int AntennaCount, int GpioCount,
-    bool HasHealthReport)
+    bool HasHealthReport, bool CanScanChannels)
 {
     public static ReaderDetails Read(NurApi api)
     {
@@ -22,6 +23,7 @@ public sealed record ReaderDetails(
         NurApi.DeviceCapabilites capabilities = api.GetDeviceCaps();
         return new ReaderDetails(
             info.name, info.serial, info.GetVersionString(), capabilities.moduleType,
-            api.GetAntennaList().Count, capabilities.maxGPIO, capabilities.diagCommands);
+            api.GetAntennaList().Count, capabilities.maxGPIO, capabilities.diagCommands,
+            capabilities.scanChan);
     }
 }

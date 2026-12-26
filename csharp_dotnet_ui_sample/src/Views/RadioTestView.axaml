@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.RadioTestView"
+             x:DataType="vm:RadioTestViewModel">
+    <StackPanel Spacing="16">
+        <HeaderedContentControl Classes="card">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <Panel DockPanel.Dock="Right">
+                        <Button Classes="small primary" Command="{Binding TestAntennasCommand}"
+                                IsVisible="{Binding !TestAntennasCommand.IsRunning}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconPlay}" />
+                                <TextBlock Text="Measure" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="small outline-danger" Command="{Binding TestAntennasCancelCommand}"
+                                IsVisible="{Binding TestAntennasCommand.IsRunning}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconStop}" />
+                                <TextBlock Text="Stop" />
+                            </StackPanel>
+                        </Button>
+                    </Panel>
+                    <TextBlock Text="Antenna test" VerticalAlignment="Center" />
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="help" TextWrapping="Wrap"
+                           Text="Measures the power that comes back from each antenna in use. Lower is better. If it is much higher than before, check the antenna and its cable." />
+                <TextBlock Classes="help" Text="Stop the inventory first." IsVisible="{Binding IsInventoryRunning}" />
+                <TextBlock Text="{Binding AntennaMessage}"
+                           IsVisible="{Binding AntennaMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="problem" Text="{Binding AntennaProblem}"
+                           IsVisible="{Binding AntennaProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <views:FrequencyChart Height="240" XTitle="Frequency (MHz)" YTitle="Reflected power (dBm)" YMin="-30" YMax="5"
+                                      Lines="{Binding AntennaLines}" IsVisible="{Binding AntennaLines.Count}" />
+            </StackPanel>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Classes="card"
+                                IsVisible="{Binding $parent[UserControl;1].((vm:DiagnosticsViewModel)DataContext).Reader.CanScanChannels, FallbackValue=False}">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="small primary" Command="{Binding ScanChannelsCommand}">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconPlay}" />
+                            <TextBlock Text="Scan" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Channel scanner" VerticalAlignment="Center" />
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="help" TextWrapping="Wrap"
+                           Text="Measures the signals that other devices send on each channel." />
+                <TextBlock Classes="help" Text="Stop the inventory first." IsVisible="{Binding IsInventoryRunning}" />
+                <TextBlock Text="{Binding ChannelMessage}"
+                           IsVisible="{Binding ChannelMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="problem" Text="{Binding ChannelProblem}"
+                           IsVisible="{Binding ChannelProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <views:FrequencyChart Height="240" XTitle="Frequency (MHz)" YTitle="Signal (dBm)" YMin="-100"
+                                      Lines="{Binding ChannelLines}" IsVisible="{Binding ChannelLines.Count}" />
+            </StackPanel>
+        </HeaderedContentControl>
+    </StackPanel>
+</UserControl>

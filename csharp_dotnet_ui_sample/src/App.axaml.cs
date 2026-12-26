@@ -36,7 +36,7 @@ public class App : Application
                     new SidebarViewModel(session, discovery),
                     new InventoryViewModel(
                         session, inventoryModel, inventoryService, new SettingsViewModel(session, inventoryService)),
-                    new DiagnosticsViewModel(session))
+                    new DiagnosticsViewModel(session, inventoryService))
             };
             desktop.Exit += (_, _) =>
             {

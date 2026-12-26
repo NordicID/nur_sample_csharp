@@ -14,7 +14,7 @@ public sealed class InventoryService
 {
     private readonly ReaderSession _session;
     private readonly InventoryModel _model;
-    private bool _running;
+    private volatile bool _running;
     /// <summary>
     /// The filters of the running inventory. With filters, it has other commands than without.
     /// </summary>
@@ -32,6 +32,12 @@ public sealed class InventoryService
     /// Tells that an inventory has started, ended or failed. It is raised on a background thread.
     /// </summary>
     public event Action<InventoryStatus>? StatusChanged;
+
+    /// <summary>
+    /// True while tags are read without a break. In a command of the <see cref="ReaderSession"/> it is exact, elsewhere
+    /// it can be about to change.
+    /// </summary>
+    public bool IsRunning => _running;
 
     /// <summary>
     /// The filters for the next inventory. Without any, all tags are read.

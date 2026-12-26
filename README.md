@@ -44,3 +44,7 @@ python -m http.server -d docs/output
 	- https://github.com/NordicID/fr22_samples/tree/master/5.%20AvaloniaUISample
 - BlazorServerSample for FR22 (multiplatform) sample
 	- https://github.com/NordicID/fr22_samples/tree/master/6.%20BlazorServerAppSample
+
+## License
+
+[MIT](LICENSE). The packages that the samples use have their own licenses.

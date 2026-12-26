@@ -98,7 +98,7 @@ to get wrong.
 
 ## Licenses
 
-The application uses these packages, which NuGet downloads:
+The code of the application has the [MIT license](../LICENSE). It uses these packages, which NuGet downloads:
 
 | Package | License |
 | --- | --- |

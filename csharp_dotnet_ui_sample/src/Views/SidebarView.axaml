@@ -12,8 +12,7 @@
                     <TextBlock Text="{Binding StateText}" />
                     <TextBlock Classes="mono" Text="{Binding Status.Address.Text, FallbackValue={x:Null}}"
                                TextWrapping="Wrap" IsVisible="{Binding !IsDisconnected}" />
-                    <TextBlock Classes="problem" Text="{Binding Problem}"
-                               IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="problem" Text="{Binding Problem}" />
 
                     <StackPanel Spacing="4" IsVisible="{Binding IsDisconnected}">
                         <Label Target="AddressBox" Padding="0">

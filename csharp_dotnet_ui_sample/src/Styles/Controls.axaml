@@ -3,7 +3,8 @@
   The names of the style classes are used in the views, for example Classes="primary".
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:diagnostics="using:csharp_dotnet_ui_sample.Diagnostics">
 
     <Styles.Resources>
         <!-- These replace values of the Fluent theme, so they must have its names. -->
@@ -37,6 +38,24 @@
         <Setter Property="FontSize" Value="13" />
     </Style>
 
+    <!-- A list of values, each with its name before it -->
+
+    <Style Selector="ItemsControl.named-values">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="6" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <DataTemplate x:DataType="diagnostics:NamedValue">
+                <Grid ColumnDefinitions="130,*">
+                    <TextBlock Classes="help" Text="{Binding Name}" />
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+            </DataTemplate>
+        </Setter>
+    </Style>
+
     <!-- Text -->
 
     <Style Selector="TextBlock.help">
@@ -44,6 +63,7 @@
         <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="TextBlock.problem">
+        <Setter Property="IsVisible" Value="{Binding $self.Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Setter Property="Foreground" Value="{DynamicResource DangerSoftFg}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>

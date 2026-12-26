@@ -13,17 +13,12 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 public partial class GpioViewModel : ObservableObject
 {
     private readonly ReaderSession _session;
-    private bool _isReading;
-    /// <summary>
-    /// Something can have changed after the pins were read. An input can change much faster than the reader answers.
-    /// </summary>
-    private bool _isOutdated;
 
     public GpioViewModel(ReaderSession session)
     {
         _session = session;
         // These events come only from inputs that have been set to send them.
-        session.IoChanged += (_, _) => Dispatcher.UIThread.Post(() => _ = RefreshAsync());
+        session.GpioChanged += (index, isOn) => Dispatcher.UIThread.Post(() => ShowChange(index, isOn));
     }
 
     /// <summary>
@@ -36,7 +31,10 @@ public partial class GpioViewModel : ObservableObject
         {
             field = value;
             Pins = [];
-            _ = RefreshAsync();
+            if (value)
+            {
+                _ = RefreshAsync();
+            }
         }
     }
 
@@ -50,42 +48,36 @@ public partial class GpioViewModel : ObservableObject
     public partial string? Problem { get; private set; }
 
     [RelayCommand]
-    private async Task RefreshAsync()
+    private Task RefreshAsync()
     {
-        _isOutdated = true;
-        if (_isReading)
-        {
-            return; // the loop below reads again
-        }
-        _isReading = true;
-        while (_isOutdated && IsActive)
-        {
-            _isOutdated = false;
-            await RunAndShowAsync(_ => { });
-        }
-        _isReading = false;
+        return ShowPinsAsync(GpioPin.ReadAll, "Reading the pins failed. Select Refresh to try again.");
     }
 
     [RelayCommand]
     private Task SwitchAsync(GpioPin pin)
     {
-        return RunAndShowAsync(api => pin.SwitchTo(api, !pin.IsOn));
+        return ShowPinsAsync(api =>
+        {
+            pin.SwitchTo(api, !pin.IsOn);
+            return GpioPin.ReadAll(api);
+        }, $"Switching {pin.Name} failed. Select Refresh to see its level, and try again.");
     }
 
-    private async Task RunAndShowAsync(Action<NurApi> command)
+    private async Task ShowPinsAsync(Func<NurApi, IReadOnlyList<GpioPin>> command, string failure)
     {
         try
         {
-            Pins = await _session.RunAsync(api =>
-            {
-                command(api);
-                return GpioPin.ReadAll(api);
-            });
+            Pins = await _session.RunAsync(command);
             Problem = null;
         }
         catch (Exception e)
         {
-            Problem = $"The command failed. Select Refresh to try again. {ReaderError.Describe(e)}";
+            Problem = $"{failure} {ReaderError.Describe(e)}";
         }
+    }
+
+    private void ShowChange(int index, bool isOn)
+    {
+        Pins = Pins.Select(pin => pin.Index == index ? pin with { IsOn = isOn } : pin).ToList();
     }
 }

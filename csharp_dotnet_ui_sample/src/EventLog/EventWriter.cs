@@ -26,7 +26,7 @@ public sealed class EventWriter
     public EventWriter(ReaderSession session, InventoryService inventory)
     {
         session.StatusChanged += WriteStatus;
-        session.IoChanged += (_, e) => WriteIoChange(e.data);
+        session.GpioChanged += WriteGpioChange;
         session.NurApiLogged += (_, e) => WriteNurApiError(e.message);
         session.InventoryResult += (_, e) => WriteInventoryResult(e.data);
         inventory.StatusChanged += WriteInventoryStatus;
@@ -66,11 +66,15 @@ public sealed class EventWriter
                 return;
             }
             _inventoryRunning = status.Running;
-            if (!_inventoryRunning)
+            if (status.Running)
+            {
+                Write(EventType.Inventory, "Inventory started");
+            }
+            else
             {
                 Write(EventType.Inventory, _inventorySummary.End());
+                Write(EventType.Inventory, "Inventory stopped");
             }
-            Write(EventType.Inventory, _inventoryRunning ? "Inventory started" : "Inventory stopped");
         }
     }
 
@@ -85,15 +89,11 @@ public sealed class EventWriter
         }
     }
 
-    private void WriteIoChange(IOChangeData data)
+    private void WriteGpioChange(int index, bool isOn)
     {
-        if (data.sensor || data.source >= NurApi.MAX_GPIO)
-        {
-            return; // a sensor or a trigger, which this application does not support
-        }
         lock (_lock)
         {
-            Write(EventType.Gpio, $"{GpioPin.NameOf(data.source)} {(data.dir == 1 ? "on" : "off")}");
+            Write(EventType.Gpio, $"{GpioPin.NameOf(index)} {(isOn ? "on" : "off")}");
         }
     }
 

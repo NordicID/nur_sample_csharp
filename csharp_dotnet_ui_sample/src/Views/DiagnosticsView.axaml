@@ -12,36 +12,41 @@
         <ScrollViewer IsVisible="{Binding Reader, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Margin="16" Spacing="16">
                 <HeaderedContentControl Classes="card" Header="Quick actions">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Command="{Binding PingCommand}">
-                            <StackPanel>
-                                <PathIcon Data="{StaticResource IconStethoscope}" />
-                                <TextBlock Text="Ping" />
-                            </StackPanel>
-                        </Button>
-                        <Button Name="RestartButton" Classes="outline-danger">
-                            <StackPanel>
-                                <PathIcon Data="{StaticResource IconRedo}" />
-                                <TextBlock Text="Restart" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Classes="help" Text="{Binding Message}" VerticalAlignment="Center" />
-                        <TextBlock Classes="problem" Text="{Binding Problem}" VerticalAlignment="Center" />
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Command="{Binding PingCommand}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconStethoscope}" />
+                                    <TextBlock Text="Ping" />
+                                </StackPanel>
+                            </Button>
+                            <Button Name="RestartButton" Classes="outline-danger">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconRedo}" />
+                                    <TextBlock Text="Restart" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Classes="help" Text="{Binding Message}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Classes="problem" Text="{Binding Problem}" />
                     </StackPanel>
                 </HeaderedContentControl>
+
+                <TextBlock Classes="problem" Text="{Binding ReadProblem}" />
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
                     <StackPanel Spacing="16">
                         <HeaderedContentControl Classes="card" Header="System health"
                                                 IsVisible="{Binding Reader.HasHealthReport, FallbackValue=False}">
-                            <views:NamedValuesView ItemsSource="{Binding HealthValues}" />
+                            <ItemsControl Classes="named-values" ItemsSource="{Binding HealthValues}" />
                         </HeaderedContentControl>
-                        <views:GpioView DataContext="{Binding Gpio}"
-                                        IsVisible="{Binding $parent[UserControl].((vm:DiagnosticsViewModel)DataContext).Reader.GpioCount, FallbackValue=False}" />
+                        <Panel IsVisible="{Binding Reader.GpioCount, FallbackValue=False}">
+                            <views:GpioView DataContext="{Binding Gpio}" />
+                        </Panel>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="16">
                         <HeaderedContentControl Classes="card" Header="Device info">
-                            <views:NamedValuesView ItemsSource="{Binding DeviceValues}" />
+                            <ItemsControl Classes="named-values" ItemsSource="{Binding DeviceValues}" />
                         </HeaderedContentControl>
                         <views:RadioTestView DataContext="{Binding RadioTest}" />
                     </StackPanel>

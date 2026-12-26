@@ -72,10 +72,17 @@ public partial class RadioTestViewModel : ObservableObject
     public partial string? ChannelProblem { get; private set; }
 
     /// <summary>
-    /// Forgets the results, because the next reader can be another one.
+    /// True if the connected reader has the channel scan.
     /// </summary>
-    public void Clear()
+    [ObservableProperty]
+    public partial bool CanScanChannels { get; private set; }
+
+    /// <summary>
+    /// Prepares for another reader, or for none, without the results of the earlier one.
+    /// </summary>
+    public void Show(ReaderDetails? reader)
     {
+        CanScanChannels = reader is { CanScanChannels: true };
         AntennaLines = ChannelLines = [];
         AntennaMessage = AntennaProblem = ChannelMessage = ChannelProblem = null;
     }
@@ -90,12 +97,11 @@ public partial class RadioTestViewModel : ObservableObject
         AntennaMessage = "Measuring…";
         try
         {
-            await RunAsync(api =>
+            AntennaMessage = await RunAsync(api =>
             {
                 AntennaTest.Run(api, power => Dispatcher.UIThread.Post(() => Add(power)), end.Token);
-                return true;
+                return end.IsCancellationRequested ? "Stopped." : "Done.";
             });
-            AntennaMessage = end.IsCancellationRequested ? "Stopped." : "Done.";
         }
         catch (Exception e)
         {
@@ -112,8 +118,8 @@ public partial class RadioTestViewModel : ObservableObject
         try
         {
             IReadOnlyList<ChannelSignal> channels = await RunAsync(ChannelScan.Run);
-            List<ChartPoint> points = channels.Select(channel => new ChartPoint(channel.FrequencyMhz, channel.Dbm)).ToList();
-            ChannelLines = [new ChartLine("", points)];
+            var points = channels.Select(channel => new ChartPoint(channel.FrequencyMhz, channel.Dbm));
+            ChannelLines = [new ChartLine("", points.ToList())];
             ChannelMessage = channels.MaxBy(channel => channel.Dbm) is { } strongest
                 ? string.Create(CultureInfo.InvariantCulture,
                     $"The strongest signal is {strongest.Dbm} dBm on {strongest.FrequencyMhz:F3} MHz.")
@@ -133,7 +139,7 @@ public partial class RadioTestViewModel : ObservableObject
         {
             // Checked here too, because an inventory can have started just before the button was clicked.
             return await _session.RunAsync(api => _inventory.IsRunning
-                ? throw new InvalidOperationException("It cannot run during an inventory.")
+                ? throw new InvalidOperationException("An inventory was running, so stop it first.")
                 : test(api));
         }
         finally

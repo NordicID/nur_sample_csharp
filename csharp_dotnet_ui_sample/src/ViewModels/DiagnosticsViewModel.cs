@@ -19,14 +19,14 @@ public partial class DiagnosticsViewModel : ObservableObject
 
     private readonly ReaderSession _session;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = RefreshInterval };
-    private bool _isReadingHealth;
+    private bool _isReading;
 
     public DiagnosticsViewModel(ReaderSession session, InventoryService inventory)
     {
         _session = session;
         Gpio = new GpioViewModel(session);
         RadioTest = new RadioTestViewModel(session, inventory);
-        _refreshTimer.Tick += (_, _) => _ = ReadHealthAsync();
+        _refreshTimer.Tick += (_, _) => _ = ReadAsync();
         session.StatusChanged += status => Dispatcher.UIThread.Post(() => Reader = status.Details);
     }
 
@@ -59,10 +59,16 @@ public partial class DiagnosticsViewModel : ObservableObject
     public partial string? Message { get; private set; }
 
     /// <summary>
-    /// What went wrong, as a text for the user, or null.
+    /// Why the last command failed, as a text for the user, or null.
     /// </summary>
     [ObservableProperty]
     public partial string? Problem { get; private set; }
+
+    /// <summary>
+    /// Why the values could not be read, as a text for the user, or null.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? ReadProblem { get; private set; }
 
     [RelayCommand]
     private Task PingAsync()
@@ -104,8 +110,8 @@ public partial class DiagnosticsViewModel : ObservableObject
     partial void OnReaderChanged(ReaderDetails? value)
     {
         HealthValues = DeviceValues = []; // they can be of another reader
-        Message = Problem = null;
-        RadioTest.Clear();
+        Message = Problem = ReadProblem = null;
+        RadioTest.Show(value);
         Update();
     }
 
@@ -122,55 +128,43 @@ public partial class DiagnosticsViewModel : ObservableObject
     {
         bool isActive = IsOpen && Reader != null;
         Gpio.IsActive = isActive && Reader!.GpioCount > 0;
-        _refreshTimer.IsEnabled = isActive && Reader!.HasHealthReport;
-        if (_refreshTimer.IsEnabled)
+        _refreshTimer.IsEnabled = isActive;
+        if (isActive)
         {
-            _ = ReadHealthAsync();
-        }
-        if (isActive && DeviceValues.Count == 0) // they do not change while the reader is connected
-        {
-            _ = ReadDeviceInfoAsync();
+            _ = ReadAsync();
         }
     }
 
-    private async Task ReadDeviceInfoAsync()
+    private async Task ReadAsync()
     {
-        try
-        {
-            DeviceValues = await _session.RunAsync(DeviceInfo.Read);
-        }
-        catch (Exception e)
-        {
-            ShowReadProblem(e);
-        }
-    }
-
-    private async Task ReadHealthAsync()
-    {
-        if (_isReadingHealth)
+        if (_isReading)
         {
             return; // the last one still waits, because another command takes long
         }
-        _isReadingHealth = true;
+        _isReading = true;
         try
         {
-            HealthValues = await _session.RunAsync(HealthReport.Read);
+            if (DeviceValues.Count == 0) // they do not change while the reader is connected
+            {
+                DeviceValues = await _session.RunAsync(DeviceInfo.Read);
+            }
+            if (Reader is { HasHealthReport: true })
+            {
+                HealthValues = await _session.RunAsync(HealthReport.Read);
+            }
+            ReadProblem = null;
         }
         catch (Exception e)
         {
-            ShowReadProblem(e);
+            if (_session.Status.State == ReaderState.Connected) // otherwise the sidebar tells what has happened
+            {
+                ReadProblem = "Reading the values failed. The application tries again every 5 seconds."
+                    + $" {ReaderError.Describe(e)}";
+            }
         }
         finally
         {
-            _isReadingHealth = false;
-        }
-    }
-
-    private void ShowReadProblem(Exception exception)
-    {
-        if (_session.Status.State == ReaderState.Connected) // otherwise the sidebar tells what has happened
-        {
-            Problem = $"Reading the values failed. Open this tab again to try again. {ReaderError.Describe(exception)}";
+            _isReading = false;
         }
     }
 }

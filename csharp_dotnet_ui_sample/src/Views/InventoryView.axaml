@@ -55,8 +55,7 @@
                 </DockPanel>
             </StackPanel>
 
-            <TextBlock Grid.Row="1" Classes="problem" Text="{Binding Problem}"
-                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Grid.Row="1" Classes="problem" Text="{Binding Problem}" />
 
             <!-- Summary of the last result -->
             <DockPanel Grid.Row="2">

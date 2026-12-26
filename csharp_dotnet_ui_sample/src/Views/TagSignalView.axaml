@@ -6,8 +6,7 @@
              x:DataType="vm:TagSignalViewModel">
     <DockPanel VerticalSpacing="12">
         <TextBlock DockPanel.Dock="Top" Classes="mono" Text="{Binding CurrentText}" FontSize="16" FontWeight="Bold" />
-        <TextBlock DockPanel.Dock="Top" Classes="problem" Text="{Binding Problem}"
-                   IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock DockPanel.Dock="Top" Classes="problem" Text="{Binding Problem}" />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16">
             <TextBlock Classes="help" Text="{Binding AverageText, StringFormat='Average: {0}'}" />
             <TextBlock Classes="help" Text="{Binding MinText, StringFormat='Min: {0}'}" />

@@ -47,8 +47,7 @@
             </ItemsControl>
             <TextBlock Classes="help" TextWrapping="Wrap"
                        Text="Check what is wired to an output before you switch it. It stays so until the reader restarts." />
-            <TextBlock Classes="problem" Text="{Binding Problem}"
-                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="problem" Text="{Binding Problem}" />
         </StackPanel>
     </HeaderedContentControl>
 </UserControl>

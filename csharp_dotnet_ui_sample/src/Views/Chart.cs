@@ -25,7 +25,7 @@ public abstract class Chart : AvaPlot
 
     protected Chart()
     {
-        UserInputProcessor.Disable(); // the mouse would move the axes, and the next point would move them back
+        UserInputProcessor.Disable(); // the mouse would move the axes, and the next drawing would move them back
         foreach (IAxis axis in (IAxis[])[Plot.Axes.Bottom, Plot.Axes.Left])
         {
             axis.Label.Bold = false;

@@ -9,7 +9,8 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 /// The values and commands of the main window.
 /// </summary>
 public partial class MainWindowViewModel(
-    SidebarViewModel sidebar, InventoryViewModel inventory, DiagnosticsViewModel diagnostics, EventLogViewModel eventLog)
+    SidebarViewModel sidebar, InventoryViewModel inventory, DiagnosticsViewModel diagnostics,
+    EventLogViewModel eventLog)
     : ObservableObject
 {
     public SidebarViewModel Sidebar { get; } = sidebar;

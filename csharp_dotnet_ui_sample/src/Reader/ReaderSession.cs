@@ -36,6 +36,7 @@ public sealed class ReaderSession : IDisposable
         // NurApi calls this on a thread of its own, which must not send commands or wait. The event can also be late,
         // so it only starts a check of how things are now.
         _api.ConnectionStatusEvent += (_, _) => _worker.StartNew(CheckConnection);
+        _api.IOChangeEvent += (_, e) => HandleIoChange(e.data);
         _pingTimer = new Timer(_ => _worker.StartNew(Ping), null, PingInterval, PingInterval);
     }
 
@@ -63,16 +64,13 @@ public sealed class ReaderSession : IDisposable
     }
 
     /// <summary>
-    /// A GPIO line has changed. It is raised on a thread of NurApi, which must not send commands.
+    /// A GPIO input has changed. It gives the number of the pin, where 0 is GPIO 1, and whether the pin is on now. It is
+    /// raised on a thread of NurApi, which must not send commands.
     /// </summary>
-    public event EventHandler<NurApi.IOChangeEventArgs> IoChanged
-    {
-        add => _api.IOChangeEvent += value;
-        remove => _api.IOChangeEvent -= value;
-    }
+    public event Action<int, bool>? GpioChanged;
 
     /// <summary>
-    /// NurApi has logged a message. It is raised on any thread, and must not send commands.
+    /// NurApi has logged a message. It can be raised on any thread, and a handler must not send commands.
     /// </summary>
     public event EventHandler<NurApi.LogEventArgs> NurApiLogged
     {
@@ -187,6 +185,15 @@ public sealed class ReaderSession : IDisposable
             _status = new ReaderStatus(ReaderState.Disconnected);
             _api.Dispose();
         }).Wait();
+    }
+
+    private void HandleIoChange(IOChangeData data)
+    {
+        // The others are sensors and triggers, which this application does not support.
+        if (!data.sensor && data.source < NurApi.MAX_GPIO)
+        {
+            GpioChanged?.Invoke(data.source, data.dir == 1);
+        }
     }
 
     private void CheckConnection()

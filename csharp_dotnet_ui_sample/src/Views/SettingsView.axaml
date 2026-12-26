@@ -21,8 +21,7 @@
             </StackPanel>
 
             <!-- Visible also without the pages, because reading them can fail -->
-            <TextBlock DockPanel.Dock="Bottom" Classes="problem" Text="{Binding Problem}" Margin="12,0,12,12"
-                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock DockPanel.Dock="Bottom" Classes="problem" Text="{Binding Problem}" Margin="12,0,12,12" />
 
             <!-- Buttons -->
             <DockPanel DockPanel.Dock="Bottom" Margin="12,0,12,12" HorizontalSpacing="12"

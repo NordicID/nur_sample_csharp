@@ -31,8 +31,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
-        <TextBlock Classes="problem" Text="{Binding Problem}"
-                   IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="problem" Text="{Binding Problem}" />
         <Button Command="{Binding AddCommand}">
             <StackPanel>
                 <PathIcon Data="{StaticResource IconPlus}" />

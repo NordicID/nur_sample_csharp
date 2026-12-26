@@ -241,7 +241,7 @@
                     <Label Target="{Binding $parent[HeaderedContentControl].Content}" Padding="0">
                         <TextBlock Classes="help" Text="{TemplateBinding Header}" />
                     </Label>
-                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalAlignment="Left" />
                 </StackPanel>
             </ControlTemplate>
         </Setter>

@@ -139,6 +139,9 @@
                         </HeaderedContentControl>
                     </WrapPanel>
                 </TabItem>
+                <TabItem Header="Gen2X" IsVisible="{Binding Form.Gen2X, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <views:Gen2XView DataContext="{Binding Form.Gen2X}" />
+                </TabItem>
             </TabControl>
         </DockPanel>
     </Border>

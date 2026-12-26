@@ -21,7 +21,7 @@ public partial class SettingsView : UserControl
     {
         if (await ConfirmDialog.AskAsync(this, "Store to flash",
             "The settings that the reader uses now are stored in it, and replace the stored ones. The reader uses them"
-            + " also after a restart.", "Store"))
+            + " also after a restart. Only inventory read is not stored, and is off after a restart.", "Store"))
         {
             ViewModel.StoreCommand.Execute(null);
         }

@@ -3,9 +3,10 @@ using NurApiDotNet;
 namespace csharp_dotnet_ui_sample.Inventory;
 
 /// <summary>
-/// The setting to read some memory of each tag during the inventory.
+/// The setting to read some memory of each tag during the inventory. The reader does not store it, so it is off after a
+/// restart.
 /// </summary>
-public sealed record InventoryRead
+public sealed class InventoryRead
 {
     public bool Active { get; set; }
 
@@ -46,21 +47,20 @@ public sealed record InventoryRead
         };
     }
 
-    /// <summary>
-    /// Sends the setting, if the reader has another one.
-    /// </summary>
     public void Write(NurApi api)
     {
-        if (this != Read(api))
+        if (!Active)
         {
-            api.SetInventoryRead(new NurApi.IrInformation
-            {
-                active = Active,
-                type = Type,
-                bank = (uint)Bank,
-                wAddress = (uint)Address,
-                wLength = (uint)Words
-            });
+            api.InventoryReadCtl = false; // the reader keeps its other values
+            return;
         }
+        api.SetInventoryRead(new NurApi.IrInformation
+        {
+            active = true,
+            type = Type,
+            bank = (uint)Bank,
+            wAddress = (uint)Address,
+            wLength = (uint)Words
+        });
     }
 }

@@ -7,6 +7,10 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 /// What the pages of the settings show for one reader. The controls change the values in it, and nothing is sent to the
 /// reader before <see cref="Write"/>. After that, a new form is read.
 /// </summary>
+/// <remarks>
+/// This and the settings in it are classes and not records. Records with the same values are equal, and then a control
+/// would not notice the new form and would go on changing the old one.
+/// </remarks>
 public sealed class SettingsForm
 {
     public static IReadOnlyList<Choice> ProfileChoices { get; } =
@@ -36,6 +40,7 @@ public sealed class SettingsForm
         Capabilities = api.GetDeviceCaps();
         Settings = ReaderSettings.Read(api);
         InventoryRead = Capabilities.invRead ? InventoryRead.Read(api) : null;
+        Gen2X = Capabilities.gen2x ? Gen2XSettings.Read(api) : null;
 
         // The level is not the power but how much less than full power it is.
         PowerChoices = Enumerable.Range(0, Capabilities.txSteps)
@@ -60,6 +65,11 @@ public sealed class SettingsForm
     /// </summary>
     public InventoryRead? InventoryRead { get; }
 
+    /// <summary>
+    /// Null if the reader does not have this.
+    /// </summary>
+    public Gen2XSettings? Gen2X { get; }
+
     public bool HasRfProfile => Capabilities.rfProfile;
     public bool HasSleep => Capabilities.sleep;
 
@@ -83,12 +93,14 @@ public sealed class SettingsForm
     public void Check()
     {
         Settings.Check();
+        Gen2X?.ToConfig(); // only for its exception
     }
 
     public void Write(NurApi api)
     {
         Settings.Write(api);
         InventoryRead?.Write(api);
+        Gen2X?.Write(api);
     }
 
     private static string LabelOf(IReadOnlyList<Choice> choices, int value)

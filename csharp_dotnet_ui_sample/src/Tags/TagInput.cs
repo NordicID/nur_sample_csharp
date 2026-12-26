@@ -32,6 +32,30 @@ public static class TagInput
     }
 
     /// <summary>
+    /// Reads a password that a tag will get. An empty text is refused, so that nobody removes a password by accident.
+    /// </summary>
+    /// <exception cref="FormatException">It is not a password.</exception>
+    public static uint ParseNewPassword(string text)
+    {
+        return string.IsNullOrWhiteSpace(text)
+            ? throw new FormatException("Enter the new password. To remove the password, enter 0.")
+            : ParsePassword(text);
+    }
+
+    /// <summary>
+    /// Reads the password to kill a tag with. Zero is refused, because a tag with this kill password cannot be killed.
+    /// </summary>
+    /// <exception cref="FormatException">It is not a password for killing.</exception>
+    public static uint ParseKillPassword(string text)
+    {
+        uint password = ParsePassword(text);
+        return password != 0
+            ? password
+            : throw new FormatException("Enter the kill password of the tag. A tag whose kill password is zero cannot be"
+                + " killed, so set one first.");
+    }
+
+    /// <summary>
     /// Reads an EPC. It must be whole words of 2 bytes, and spaces are allowed.
     /// </summary>
     /// <exception cref="FormatException">It is not an EPC.</exception>

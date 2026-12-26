@@ -46,7 +46,7 @@ public partial class InventoryView : UserControl
         {
             var window = new TagWindow();
             window.DataContext = ((InventoryViewModel)DataContext!).OpenTag(row.Tag,
-                (title, question, action) => ConfirmDialog.AskAsync(window, title, question, action));
+                (title, question, action, proof) => ConfirmDialog.AskAsync(window, title, question, action, proof));
             window.ShowDialog((Window)TopLevel.GetTopLevel(this)!);
         }
     }

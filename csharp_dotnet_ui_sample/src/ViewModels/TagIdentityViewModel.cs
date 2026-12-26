@@ -11,15 +11,15 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 public partial class TagIdentityViewModel : TagPage
 {
     private readonly AskUser _ask;
-    private readonly Action<string> _epcReplaced;
+    private readonly Action<string> _epcGone;
 
     /// <param name="tag">The tag of the window.</param>
     /// <param name="ask">Asks before the EPC is written.</param>
-    /// <param name="epcReplaced">Gets the old EPC when the tag has got a new one.</param>
-    public TagIdentityViewModel(OpenTag tag, AskUser ask, Action<string> epcReplaced) : base(tag)
+    /// <param name="epcGone">Gets the old EPC when the tag has got a new one.</param>
+    public TagIdentityViewModel(OpenTag tag, AskUser ask, Action<string> epcGone) : base(tag)
     {
         _ask = ask;
-        _epcReplaced = epcReplaced;
+        _epcGone = epcGone;
         NewEpc = tag.Epc;
         TidText = tag.Record.Identity.Tid;
         PcText = tag.Record.Identity.Pc.ToString("X4");
@@ -58,15 +58,8 @@ public partial class TagIdentityViewModel : TagPage
     [RelayCommand]
     private async Task WriteEpcAsync()
     {
-        byte[] newEpc;
-        try
+        if (!TryParse(() => TagInput.ParseEpc(NewEpc), out var newEpc))
         {
-            newEpc = TagInput.ParseEpc(NewEpc);
-        }
-        catch (FormatException e)
-        {
-            Message = null;
-            Problem = e.Message;
             return;
         }
         string oldText = Tag.Epc;
@@ -90,7 +83,7 @@ public partial class TagIdentityViewModel : TagPage
             Tag.SetNewId(await Tag.RunAsync(access => access.WriteEpc(newEpc)));
             NewEpc = Tag.Epc;
             ShowIdentity();
-            _epcReplaced(oldText);
+            _epcGone(oldText);
             return "The tag has the new EPC.";
         });
     }

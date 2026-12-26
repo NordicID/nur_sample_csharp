@@ -56,6 +56,9 @@
                 <TabItem Header="Signal" IsSelected="{Binding Signal.IsActive, Mode=OneWayToSource}">
                     <views:TagSignalView DataContext="{Binding Signal}" />
                 </TabItem>
+                <TabItem Header="Security">
+                    <views:TagSecurityView DataContext="{Binding Security}" />
+                </TabItem>
             </TabControl>
         </Border>
     </DockPanel>

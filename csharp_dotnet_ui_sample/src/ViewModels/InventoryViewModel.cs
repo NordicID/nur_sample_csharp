@@ -127,7 +127,7 @@ public partial class InventoryViewModel : ObservableObject
     public TagWindowViewModel OpenTag(TagRecord tag, AskUser ask)
     {
         _service.Stop(); // the commands for the tag would have to share the radio with the inventory
-        return new TagWindowViewModel(_session, tag, ask, epcReplaced: RemoveTag);
+        return new TagWindowViewModel(_session, tag, ask, epcGone: RemoveTag);
     }
 
     [RelayCommand(CanExecute = nameof(CanChangeSetup))]

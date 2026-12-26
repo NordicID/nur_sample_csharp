@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using csharp_dotnet_ui_sample.Tags;
 
@@ -21,6 +22,25 @@ public abstract partial class TagPage(OpenTag tag) : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial string? Problem { get; protected set; }
+
+    /// <summary>
+    /// Reads what the user has typed, and tells the user if it is wrong.
+    /// </summary>
+    protected bool TryParse<T>(Func<T> parse, [MaybeNullWhen(false)] out T value)
+    {
+        try
+        {
+            value = parse();
+            return true;
+        }
+        catch (FormatException e)
+        {
+            Message = null;
+            Problem = e.Message;
+            value = default;
+            return false;
+        }
+    }
 
     /// <summary>
     /// Does something with the tag, and tells the user if it fails.

@@ -23,11 +23,26 @@ public partial class ConfirmDialog : Window
     /// <param name="title">The subject of the question.</param>
     /// <param name="question">What will happen, and what is lost.</param>
     /// <param name="action">The text of the button that goes on.</param>
-    public static Task<bool> AskAsync(Visual owner, string title, string question, string action)
+    /// <param name="proof">What the user must type before the button works, or null.</param>
+    public static Task<bool> AskAsync(Visual owner, string title, string question, string action, string? proof = null)
     {
         var dialog = new ConfirmDialog { Title = title };
         dialog.QuestionText.Text = question;
         dialog.ActionButton.Content = action;
+        if (proof != null)
+        {
+            dialog.RequireProof(proof);
+        }
         return dialog.ShowDialog<bool>((Window)TopLevel.GetTopLevel(owner)!);
+    }
+
+    private void RequireProof(string proof)
+    {
+        ProofPanel.IsVisible = true;
+        ProofLabel.Text = $"To go on, type {proof}";
+        ActionButton.IsEnabled = false;
+        ProofBox.TextChanged += (_, _) =>
+            ActionButton.IsEnabled = string.Equals(ProofBox.Text?.Trim(), proof, StringComparison.OrdinalIgnoreCase);
+        Opened += (_, _) => ProofBox.Focus();
     }
 }

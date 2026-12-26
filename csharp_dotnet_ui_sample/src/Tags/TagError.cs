@@ -20,6 +20,8 @@ public static class TagError
                 "The tag did not answer. Move it closer, or check what it is selected by.",
             NurApiErrors.NUR_ERROR_G2_ACCESS => "The tag did not give access. Check the access password.",
             NurApiErrors.NUR_ERROR_G2_TAG_MEM_OVERRUN => "The tag does not have this much memory.",
+            NurApiErrors.NUR_ERROR_G2_TAG_NOT_SUPPORTED =>
+                "The tag does not have this memory, or cannot do this with it.",
             NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED =>
                 "The memory is locked. Enter the access password of the tag. If it is locked permanently, that does"
                 + " not help.",
@@ -52,6 +54,21 @@ public static class TagError
     public static bool CanSucceedLater(NurApiException exception)
     {
         return !IsReaderGone(exception) && exception.error is not (NurApiErrors.NUR_ERROR_G2_TAG_MEM_OVERRUN
-            or NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED or NurApiErrors.NUR_ERROR_INVALID_PARAMETER);
+            or NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED or NurApiErrors.NUR_ERROR_G2_TAG_NOT_SUPPORTED
+            or NurApiErrors.NUR_ERROR_INVALID_PARAMETER);
+    }
+
+    /// <summary>
+    /// Whether it is certain that the tag did not do the command: it never got it, or it refused. After any other error
+    /// the tag can have done it, because only the answer can have been lost.
+    /// </summary>
+    public static bool IsRefusal(Exception exception)
+    {
+        return exception is NurApiException
+        {
+            error: NurApiErrors.NUR_ERROR_NO_TAG or NurApiErrors.NUR_ERROR_G2_SELECT or NurApiErrors.NUR_ERROR_G2_ACCESS
+                or NurApiErrors.NUR_ERROR_G2_TAG_MEM_OVERRUN or NurApiErrors.NUR_ERROR_G2_TAG_MEM_LOCKED
+                or NurApiErrors.NUR_ERROR_G2_TAG_NOT_SUPPORTED or NurApiErrors.NUR_ERROR_INVALID_PARAMETER
+        };
     }
 }

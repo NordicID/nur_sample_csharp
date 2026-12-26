@@ -3,19 +3,21 @@ using NurApiDotNet;
 namespace csharp_dotnet_ui_sample.Tags;
 
 /// <summary>
-/// Sends the commands to read and write for a tag that is selected in one way. It does not check which tag answers.
+/// Sends the commands for a tag that is selected in one way. It does not check which tag answers.
 /// <see cref="TagAccess"/> does that.
 /// </summary>
 /// <param name="api">The connected reader.</param>
 /// <param name="selection">What the memory of the tag must have.</param>
 /// <param name="password">The access password of the tag, or 0 if its memory is not locked.</param>
-internal sealed class SelectedTag(NurApi api, TagSelection selection, uint password)
+/// <param name="attempts">How many times a command is sent at most, if it fails. Use 1 if repeating it can do harm.</param>
+internal sealed class SelectedTag(NurApi api, TagSelection selection, uint password,
+    int attempts = SelectedTag.ManyAttempts)
 {
     /// <summary>
     /// A tag can move, or something can block the signal for a moment, so one failure means nothing. Writing needs more
     /// power than reading, so it can fail several times although reading works.
     /// </summary>
-    private const int Attempts = 5;
+    public const int ManyAttempts = 5;
 
     /// <summary>
     /// With a password of 0 the reader would still send it to the tag, which can refuse that.
@@ -27,7 +29,7 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
     /// </summary>
     public SelectedTag With(TagSelection other)
     {
-        return new SelectedTag(api, other, password);
+        return new SelectedTag(api, other, password, attempts);
     }
 
     /// <summary>
@@ -64,6 +66,36 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
     }
 
     /// <summary>
+    /// Sets who can use a part of the memory.
+    /// </summary>
+    public void Lock(LockArea area, LockAction action)
+    {
+        Repeat(() =>
+        {
+            if (_secured)
+            {
+                api.SetLock(password, (byte)selection.Bank, (uint)selection.StartBit, selection.Mask.Bits,
+                    selection.Mask.Data, (uint)area, (uint)action);
+            }
+            else
+            {
+                api.OpenStateLock((byte)selection.Bank, (uint)selection.StartBit, selection.Mask.Data,
+                    selection.Mask.Bits, (uint)area, (uint)action);
+            }
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Kills the tag. This is sent only once, see <see cref="TagSecurity"/>.
+    /// </summary>
+    public void Kill(uint killPassword)
+    {
+        api.KillTag(killPassword, (byte)selection.Bank, (uint)selection.StartBit, selection.Mask.Bits,
+            selection.Mask.Data);
+    }
+
+    /// <summary>
     /// Measures the signal strength of the tag once, in dBm.
     /// </summary>
     public int MeasureRssi()
@@ -79,7 +111,7 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
             selection.Mask.Bits, selection.Mask.Data, (byte)bank, (uint)address, bytes));
     }
 
-    private static T Repeat<T>(Func<T> command)
+    private T Repeat<T>(Func<T> command)
     {
         for (int attempt = 1; ; attempt++)
         {
@@ -87,7 +119,7 @@ internal sealed class SelectedTag(NurApi api, TagSelection selection, uint passw
             {
                 return command();
             }
-            catch (NurApiException e) when (attempt < Attempts && TagError.CanSucceedLater(e))
+            catch (NurApiException e) when (attempt < attempts && TagError.CanSucceedLater(e))
             {
                 // the next attempt can succeed
             }

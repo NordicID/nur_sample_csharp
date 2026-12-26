@@ -129,7 +129,23 @@ public partial class OpenTag : ObservableObject
     /// </summary>
     /// <exception cref="Exception">The command failed. <see cref="TagError.Explain"/> has a text for the user.
     /// </exception>
-    public async Task<T> RunAsync<T>(Func<TagAccess, T> command)
+    public Task<T> RunAsync<T>(Func<TagAccess, T> command)
+    {
+        return RunAsync((api, tag, selector, password) => command(new TagAccess(api, tag, selector, password)));
+    }
+
+    /// <summary>
+    /// Runs a command that can do permanent harm. It does not use the selection of the user, see
+    /// <see cref="TagSecurity"/>.
+    /// </summary>
+    /// <exception cref="Exception">The command failed. <see cref="TagError.Explain"/> has a text for the user.
+    /// </exception>
+    public Task<T> RunSecurityAsync<T>(Func<TagSecurity, T> command)
+    {
+        return RunAsync((api, tag, _, password) => command(new TagSecurity(api, tag, password)));
+    }
+
+    private async Task<T> RunAsync<T>(Func<NurApi, TagId, TagSelector, uint, T> command)
     {
         uint password = TagInput.ParsePassword(AccessPassword);
         TagId tag = Id ?? await IdentifyAsync();
@@ -137,7 +153,7 @@ public partial class OpenTag : ObservableObject
         IsBusy = true;
         try
         {
-            return await _session.RunAsync(api => command(new TagAccess(api, tag, selector, password)));
+            return await _session.RunAsync(api => command(api, tag, selector, password));
         }
         finally
         {

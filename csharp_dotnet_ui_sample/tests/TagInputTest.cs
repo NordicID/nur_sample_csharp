@@ -20,6 +20,22 @@ public class TagInputTest
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("0x0")]
+    public void RefusesToKillWithZero(string text)
+    {
+        Assert.Throws<FormatException>(() => TagInput.ParseKillPassword(text));
+    }
+
+    [Fact]
+    public void RemovesAPasswordOnlyWithZero()
+    {
+        Assert.Throws<FormatException>(() => TagInput.ParseNewPassword(" "));
+        Assert.Equal(0u, TagInput.ParseNewPassword("0"));
+    }
+
+    [Theory]
     [InlineData("12AB34CD")]
     [InlineData("4294967296")]
     [InlineData("0x112345678")]

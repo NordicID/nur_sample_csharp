@@ -32,10 +32,10 @@
             <SolidColorBrush x:Key="InfoSoftBg" Color="#EFF6FF" />
             <SolidColorBrush x:Key="InfoSoftFg" Color="#1E40AF" />
             <SolidColorBrush x:Key="InfoSoftBd" Color="#BFDBFE" />
-            <SolidColorBrush x:Key="Line1" Color="#012169" />
-            <SolidColorBrush x:Key="Line2" Color="#C2410C" />
-            <SolidColorBrush x:Key="Line3" Color="#0F766E" />
-            <SolidColorBrush x:Key="Line4" Color="#7E22CE" />
+            <SolidColorBrush x:Key="ChartLine1" Color="#012169" />
+            <SolidColorBrush x:Key="ChartLine2" Color="#C2410C" />
+            <SolidColorBrush x:Key="ChartLine3" Color="#0F766E" />
+            <SolidColorBrush x:Key="ChartLine4" Color="#7E22CE" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="BradyNavy" Color="#7AA0E8" />
@@ -64,10 +64,10 @@
             <SolidColorBrush x:Key="InfoSoftBg" Color="#102036" />
             <SolidColorBrush x:Key="InfoSoftFg" Color="#93C5FD" />
             <SolidColorBrush x:Key="InfoSoftBd" Color="#1E3A5F" />
-            <SolidColorBrush x:Key="Line1" Color="#7AA0E8" />
-            <SolidColorBrush x:Key="Line2" Color="#FB923C" />
-            <SolidColorBrush x:Key="Line3" Color="#2DD4BF" />
-            <SolidColorBrush x:Key="Line4" Color="#C084FC" />
+            <SolidColorBrush x:Key="ChartLine1" Color="#7AA0E8" />
+            <SolidColorBrush x:Key="ChartLine2" Color="#FB923C" />
+            <SolidColorBrush x:Key="ChartLine3" Color="#2DD4BF" />
+            <SolidColorBrush x:Key="ChartLine4" Color="#C084FC" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

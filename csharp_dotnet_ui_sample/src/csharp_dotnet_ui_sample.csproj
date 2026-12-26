@@ -4,8 +4,6 @@
     <!-- WinExe: Windows does not open a console window beside the application. -->
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
-    <!-- The compiler checks the names in the bindings of the views. -->
-    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
   <ItemGroup>

@@ -11,7 +11,7 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 public partial class MainWindowViewModel : ObservableObject
 {
     /// <summary>
-    /// The theme button shows the theme that it switches to, so its text and icon depend on this.
+    /// True when the dark theme is on. It is false at first, because App.axaml starts with the light theme.
     /// </summary>
     [ObservableProperty]
     public partial bool IsDarkTheme { get; private set; }

@@ -6,20 +6,23 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Styles.Resources>
+        <!-- These two replace values of the Fluent theme, so they must have its names. -->
         <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+        <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+
         <!-- The first font that the computer has is used: Windows, then Linux. -->
         <FontFamily x:Key="TextFont">Segoe UI, Noto Sans, DejaVu Sans, sans-serif</FontFamily>
         <FontFamily x:Key="MonoFont">Consolas, DejaVu Sans Mono, monospace</FontFamily>
+        <CornerRadius x:Key="HeaderCornerRadius">15</CornerRadius>
+        <SolidColorBrush x:Key="HeaderFg" Color="White" />
         <SolidColorBrush x:Key="HeaderControlBg" Color="#26FFFFFF" />
-        <SolidColorBrush x:Key="HeaderControlHover" Color="#40FFFFFF" />
-        <!-- Placeholder texts have their own colour below, so do not fade them too. -->
-        <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+        <SolidColorBrush x:Key="HeaderControlStrong" Color="#40FFFFFF" />
         <!--
           Shows the control that has the keyboard focus. The second line is for the navy buttons, where the first one
           is not visible. The ring is inside the control, because Avalonia cuts off what is outside.
         -->
         <FocusAdornerTemplate x:Key="FocusRing">
-            <Border BorderBrush="{DynamicResource BradyNavy}" BorderThickness="2" CornerRadius="6">
+            <Border BorderBrush="{DynamicResource BradyNavy}" BorderThickness="2" CornerRadius="{StaticResource ControlCornerRadius}">
                 <Border BorderBrush="{DynamicResource Surface}" BorderThickness="1" CornerRadius="4" />
             </Border>
         </FocusAdornerTemplate>
@@ -149,30 +152,30 @@
     <Style Selector="Border.header">
         <Setter Property="Background" Value="{DynamicResource HeaderBg}" />
         <Setter Property="Padding" Value="20,10" />
-        <Setter Property="TextElement.Foreground" Value="White" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource HeaderFg}" />
     </Style>
     <Style Selector="Border.header-badge">
         <Setter Property="Background" Value="{StaticResource HeaderControlBg}" />
-        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlHover}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="CornerRadius" Value="{StaticResource HeaderCornerRadius}" />
         <Setter Property="Padding" Value="12,5" />
     </Style>
     <Style Selector="Button.header-button">
         <Setter Property="Background" Value="{StaticResource HeaderControlBg}" />
-        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlHover}" />
-        <Setter Property="CornerRadius" Value="15" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlStrong}" />
+        <Setter Property="CornerRadius" Value="{StaticResource HeaderCornerRadius}" />
+        <Setter Property="Foreground" Value="{StaticResource HeaderFg}" />
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border BorderBrush="White" BorderThickness="2" CornerRadius="15" />
+                <Border BorderBrush="{StaticResource HeaderFg}" BorderThickness="2" CornerRadius="{StaticResource HeaderCornerRadius}" />
             </FocusAdornerTemplate>
         </Setter>
     </Style>
     <Style Selector="Button.header-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource HeaderControlHover}" />
-        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlHover}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource HeaderControlStrong}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderControlStrong}" />
+        <Setter Property="Foreground" Value="{StaticResource HeaderFg}" />
     </Style>
 
     <!-- Text fields, lists and check boxes -->

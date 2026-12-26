@@ -18,7 +18,7 @@ public class ColorsTest
             .Where(element => element.Attribute(Key)?.Value is "Light" or "Dark")
             .ToDictionary(
                 theme => theme.Attribute(Key)!.Value,
-                theme => theme.Elements().Select(color => color.Attribute(Key)!.Value).ToList());
+                theme => theme.Elements().Select(color => color.Attribute(Key)!.Value).Order().ToList());
 
         Assert.NotEmpty(themes["Light"]);
         Assert.Equal(themes["Light"], themes["Dark"]);

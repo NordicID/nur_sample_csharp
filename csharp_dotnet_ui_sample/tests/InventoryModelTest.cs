@@ -62,6 +62,28 @@ public class InventoryModelTest
     }
 
     [Fact]
+    public void CalculatesTheSpeedOfAShortInventory()
+    {
+        _model.Start(false, At(0));
+        _model.Add([Create(EpcA, reads: 100)], 1, 0, 4, At(0.5));
+
+        InventoryStatistics statistics = _model.Snapshot(At(0.5)).Statistics;
+        Assert.Equal(200, statistics.TagsPerSecond, 3);
+        Assert.Equal(200, statistics.AverageTagsPerSecond, 3);
+        Assert.Equal(200, statistics.TopTagsPerSecond, 3);
+    }
+
+    [Fact]
+    public void ClearDoesNotRaiseTheSpeed()
+    {
+        _model.Start(false, At(0));
+        _model.Clear(At(5));
+        _model.Add([Create(EpcA, reads: 10)], 1, 0, 4, At(5.001));
+
+        Assert.Equal(200, _model.Snapshot(At(5.001)).Statistics.TopTagsPerSecond, 3);
+    }
+
+    [Fact]
     public void CountsOnlyTheTimeWhenRunning()
     {
         _model.Start(false, At(1));

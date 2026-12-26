@@ -13,11 +13,17 @@ namespace csharp_dotnet_ui_sample.Inventory;
 public sealed class InventoryModel
 {
     private static readonly TimeSpan SpeedWindow = TimeSpan.FromSeconds(2);
+    /// <summary>
+    /// Shorter than any single inventory. After <see cref="Clear"/>, the next result can come almost at once, and
+    /// without this limit its speed would be far too high.
+    /// </summary>
+    private static readonly TimeSpan ShortestSpeedWindow = TimeSpan.FromSeconds(0.05);
 
     private readonly Lock _lock = new();
     private readonly List<TagRecord> _tags = [];
     /// <summary>
-    /// The place of each EPC in the list.
+    /// The place of each EPC in the list. Tags with the same EPC share a place, also if their TIDs differ, because a
+    /// tag does not send its TID every time.
     /// </summary>
     private readonly Dictionary<string, int> _indexes = [];
     private readonly Queue<(DateTime Time, int Reads)> _recentResults = [];
@@ -66,7 +72,7 @@ public sealed class InventoryModel
         {
             _earlierRuns = Elapsed(utcNow);
             _startedAt = null;
-            _recentResults.Clear(); // the speed is now 0
+            _recentResults.Clear();
         }
     }
 
@@ -135,10 +141,16 @@ public sealed class InventoryModel
 
     private double TagsPerSecond(DateTime utcNow)
     {
+        if (_startedAt == null)
+        {
+            return 0;
+        }
         while (_recentResults.TryPeek(out var oldest) && oldest.Time <= utcNow - SpeedWindow)
         {
             _recentResults.Dequeue();
         }
-        return _recentResults.Sum(result => result.Reads) / SpeedWindow.TotalSeconds;
+        double seconds = Math.Clamp(
+            (utcNow - _startedAt.Value).TotalSeconds, ShortestSpeedWindow.TotalSeconds, SpeedWindow.TotalSeconds);
+        return _recentResults.Sum(result => result.Reads) / seconds;
     }
 }

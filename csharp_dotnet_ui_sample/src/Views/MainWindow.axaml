@@ -19,11 +19,11 @@
                     </Border>
                     <Button Classes="header-button" Command="{Binding SwitchThemeCommand}">
                         <Panel>
-                            <StackPanel IsVisible="{Binding !IsDarkTheme}" Orientation="Horizontal" Spacing="6">
+                            <StackPanel IsVisible="{Binding !IsDarkTheme}">
                                 <PathIcon Data="{StaticResource IconMoon}" />
                                 <TextBlock Text="Dark theme" />
                             </StackPanel>
-                            <StackPanel IsVisible="{Binding IsDarkTheme}" Orientation="Horizontal" Spacing="6">
+                            <StackPanel IsVisible="{Binding IsDarkTheme}">
                                 <PathIcon Data="{StaticResource IconSun}" />
                                 <TextBlock Text="Light theme" />
                             </StackPanel>

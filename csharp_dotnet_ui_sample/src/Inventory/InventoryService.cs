@@ -65,10 +65,6 @@ public sealed class InventoryService
     /// </summary>
     public void Stop()
     {
-        if (_session.Status.State != ReaderState.Connected)
-        {
-            return; // the inventory ended with the connection
-        }
         Execute("The inventory did not stop", api =>
         {
             if (!_running)
@@ -182,12 +178,23 @@ public sealed class InventoryService
         StatusChanged?.Invoke(new InventoryStatus(false));
     }
 
+    /// <summary>
+    /// Runs a command and tells if it failed. Without a connection, the session does not run it. That is not told here,
+    /// because the inventory has ended with the connection and the session tells why.
+    /// </summary>
     private void Execute(string failure, Action<NurApi> command)
     {
-        _session.RunAsync(command).ContinueWith(
-            task => StatusChanged?.Invoke(new InventoryStatus(
-                false, $"{failure}. {ReaderError.Describe(task.Exception!.InnerException!)}")),
-            TaskContinuationOptions.OnlyOnFaulted);
+        _session.RunAsync(api =>
+        {
+            try
+            {
+                command(api);
+            }
+            catch (Exception e) // caught on the worker, so that a later command cannot tell its status before this one
+            {
+                StatusChanged?.Invoke(new InventoryStatus(_running, $"{failure}. {ReaderError.Describe(e)}"));
+            }
+        });
     }
 
     private static bool UsesFastId(NurApi api)

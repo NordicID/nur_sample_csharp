@@ -45,7 +45,7 @@ public sealed record TagRecord
         return new TagRecord
         {
             Identity = identity,
-            Data = DataOf(tag),
+            Data = tag.GetDataString(),
             Rssi = tag.rssi,
             AverageRssi = tag.rssi,
             MinRssi = tag.rssi,
@@ -64,7 +64,7 @@ public sealed record TagRecord
     {
         // NurApi counts the reads since the last result, but keeps only the signal strength of the last one.
         int reads = Reads + tag.UpdateCount;
-        string data = DataOf(tag);
+        string data = tag.GetDataString();
         return this with
         {
             Identity = identity.Tid == "" ? identity with { Tid = Identity.Tid } : identity,
@@ -78,10 +78,5 @@ public sealed record TagRecord
             Antenna = tag.PhysicalAntenna,
             LastSeenUtc = utcNow
         };
-    }
-
-    private static string DataOf(NurApi.Tag tag)
-    {
-        return tag.irData == null ? "" : Convert.ToHexString(tag.irData);
     }
 }

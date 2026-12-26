@@ -30,7 +30,7 @@
                     </StackPanel>
                     <Button Classes="primary" Command="{Binding ConnectToInputCommand}"
                             IsVisible="{Binding IsDisconnected}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel>
                             <PathIcon Data="{StaticResource IconPlug}" />
                             <TextBlock Text="Connect" />
                         </StackPanel>
@@ -39,7 +39,7 @@
                     <CheckBox Content="Reconnect automatically" IsChecked="{Binding ReconnectAutomatically}" />
                     <Button Classes="outline-danger" Command="{Binding DisconnectCommand}"
                             IsVisible="{Binding !IsDisconnected}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel>
                             <PathIcon Data="{StaticResource IconPowerOff}" />
                             <TextBlock Text="Disconnect" />
                         </StackPanel>

@@ -11,25 +11,25 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
                     <Button Command="{Binding RunOnceCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel>
                             <PathIcon Data="{StaticResource IconBolt}" />
                             <TextBlock Text="Single" />
                         </StackPanel>
                     </Button>
                     <Button Classes="primary" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel>
                             <PathIcon Data="{StaticResource IconPlay}" />
                             <TextBlock Text="Start inventory" />
                         </StackPanel>
                     </Button>
                     <Button Classes="outline-danger" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel>
                             <PathIcon Data="{StaticResource IconStop}" />
                             <TextBlock Text="Stop inventory" />
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding ClearCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel>
                             <PathIcon Data="{StaticResource IconTrash}" />
                             <TextBlock Text="Clear" />
                         </StackPanel>

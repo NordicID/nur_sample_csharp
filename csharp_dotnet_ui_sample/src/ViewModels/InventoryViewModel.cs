@@ -173,6 +173,10 @@ public partial class InventoryViewModel : ObservableObject
         {
             _ = ReadSetupAsync();
         }
+        else
+        {
+            Q = Session = Rounds = Target = null; // the next reader can have other settings
+        }
     }
 
     private void ShowInventoryStatus(InventoryStatus status)

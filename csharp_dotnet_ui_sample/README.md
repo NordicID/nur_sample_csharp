@@ -57,8 +57,8 @@ The application asks the reader what it has, and shows only that. It does not de
 - **Locking** can be permanent. **Permanently writable** is also a permanent lock: that part of the tag can never be
   locked again.
 - **Killing** makes a tag silent for ever.
-- **Settings** last until the reader restarts. With **Store to flash** they stay also after that. **Factory reset**
-  removes all settings that are stored in the reader.
+- **Settings** last until the reader restarts. With **Store to flash** they stay also after that, except
+  inventory read, which is then off. **Factory reset** removes all settings that are stored in the reader.
 - **GPIO outputs** can control machines. Check what is wired to them before you switch them.
 
 The application asks before it writes an EPC or a password, and before it locks or kills a tag. It does not ask before it
@@ -66,8 +66,8 @@ writes the user memory. For the permanent actions you also have to type the end 
 
 ## Find the code that you need
 
-The code is in [src](src). Only `Views`, `ViewModels` and `App` use Avalonia. You can copy the other folders to a
-program with another user interface, or to a service.
+The code is in [src](src). The folders `Reader`, `Inventory`, `Tags`, `Diagnostics` and `EventLog` do not use Avalonia, so
+you can copy them to a program with another user interface, or to a service.
 
 | Subject | File |
 | --- | --- |
@@ -88,19 +88,9 @@ program with another user interface, or to a service.
 | Test the antennas and scan the channels | [AntennaTest.cs](src/Diagnostics/AntennaTest.cs), [ChannelScan.cs](src/Diagnostics/ChannelScan.cs) |
 | Explain an error to the user | [ReaderError.cs](src/Reader/ReaderError.cs), [TagError.cs](src/Tags/TagError.cs) |
 
-The [guide](https://nordicid.github.io/nur_sample_csharp/) explains the most important parts.
-
-### Threads
-
-NurApi commands wait for the reader, so they must not run on the thread of the window. This is how the application
-does it:
-
-- [ReaderSession](src/Reader/ReaderSession.cs) runs all commands on background threads, one after the other. `RunAsync`
-  returns a `Task` with the result.
-- Events come on threads of NurApi. The handlers copy the data and return at once. They never send commands.
-- The view models use `Dispatcher.UIThread.Post` to change the window.
-- During an inventory, events come faster than the window needs them. The inventory tab therefore reads the
-  `InventoryModel` five times a second.
+NurApi commands wait for the reader, so they must not run on the thread of the window. `ReaderSession` takes care of
+that. The article [UI Sample](../docs/articles/samples/02-ui-sample.md) explains this and the other parts that are easy
+to get wrong.
 
 ## Tests
 
@@ -112,7 +102,8 @@ The application uses these packages, which NuGet downloads:
 
 | Package | License |
 | --- | --- |
-| `NordicID.NurApi.Net`, `NordicID.NurApi.SerialTransport`, `NordicID.NurApi.USBTransport` | [Nordic ID Limited Software License Agreement](https://www.nordicid.com/wp-content/uploads/Nordic-ID_Limited-Software-License-Agreement-v1.0.pdf) |
+| `NordicID.NurApi.Net` | [Nordic ID Limited Software License Agreement](https://www.nordicid.com/wp-content/uploads/Nordic-ID_Limited-Software-License-Agreement-v1.0.pdf) |
+| `NordicID.NurApi.SerialTransport`, `NordicID.NurApi.USBTransport` | From Nordic ID. The packages do not name a license. |
 | [Avalonia](https://avaloniaui.net/) with its data grid | MIT |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MIT |
 | [ScottPlot](https://scottplot.net/) | MIT |

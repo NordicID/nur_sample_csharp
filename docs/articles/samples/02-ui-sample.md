@@ -2,7 +2,9 @@
 
 A desktop application, made with [Avalonia](https://avaloniaui.net/), that shows how to use NurApi in a real program:
 finding and connecting to a reader, inventories, all the common settings including Gen2X, reading, writing, locking and
-killing a tag, and diagnostics. The code is in the folder
+killing a tag, and diagnostics.
+
+The code is in the folder
 [csharp_dotnet_ui_sample](https://github.com/NordicID/nur_sample_csharp/tree/master/csharp_dotnet_ui_sample). Its
 [README](https://github.com/NordicID/nur_sample_csharp/blob/master/csharp_dotnet_ui_sample/README.md) tells which file
 has which subject.
@@ -19,8 +21,8 @@ cd csharp_dotnet_ui_sample
 dotnet run --project src
 ```
 
-In Visual Studio, open `csharp_dotnet_ui_sample.slnx`. In Visual Studio Code, open the folder `csharp_dotnet_ui_sample`.
-The unit tests need no reader. Run them with `dotnet test`.
+In Visual Studio, open `csharp_dotnet_ui_sample.slnx`. [Getting Started](../guide/02-getting-started.md) tells which
+tools you need, and what to do if the reader is not found.
 
 The application is made for Windows. The code does not depend on Windows, but it has not been tested on Linux.
 
@@ -63,14 +65,21 @@ Events that come seldom, such as a lost connection, are sent to the thread of th
 session.StatusChanged += status => Dispatcher.UIThread.Post(() => Show(status));
 ```
 
-The results of an inventory come many times a second, which is too often for this. The handler only adds them to an
+The object with this handler lives as long as the session. In a window that closes earlier, use a method as the handler
+and remove it with `-=`, or the session keeps the closed window in memory.
+
+The results of an inventory come many times a second, which is too often for this. The handler adds them to an
 [InventoryModel](https://github.com/NordicID/nur_sample_csharp/blob/master/csharp_dotnet_ui_sample/src/Inventory/InventoryModel.cs),
 and a timer of the window reads it five times a second.
+
+The reader ends every inventory after about 20 seconds. The event then has `stopped` set, and the handler gives
+`ReaderSession` a command that starts the inventory again.
 
 ## Lost connections
 
 With `AutoReconnect`, NurApi opens a lost connection again. But it also tries for ever if the first address was wrong.
-The sample therefore switches it off while it connects, and on when a connection is lost.
+The sample therefore switches it off while it connects, and on when a connection is lost,
+if the user wants that.
 
 NurApi does not notice that a network cable was pulled out until a command fails. So the sample sends a `Ping()` every
 10 seconds.
@@ -96,11 +105,13 @@ A command that takes any tag that answers can change the wrong one.
 [TagAccess](https://github.com/NordicID/nur_sample_csharp/blob/master/csharp_dotnet_ui_sample/src/Tags/TagAccess.cs)
 therefore does this:
 
-- **Selects by the TID** if it has a serial number, unless the user chooses another way. It is unique, and it never changes. Two tags can have the same EPC.
+- **Selects by the TID** if it has a serial number, unless the user chooses another way. It is unique, and it never
+  changes. Two tags can have the same EPC.
 - **Checks which tag answers** before it reads or writes.
 - **Reads back** what it has written.
 - **Does not select by the EPC while it writes the EPC.** The reader selects the tag again for each part of the write,
-  and would lose it when the first part has changed.
+  and would lose it when the first part has changed. If the TID has no serial number, this cannot always be avoided, and
+  the application warns before the write.
 
 ## Locking and killing
 

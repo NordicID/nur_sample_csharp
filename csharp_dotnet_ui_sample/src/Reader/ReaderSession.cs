@@ -62,6 +62,15 @@ public sealed class ReaderSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// A GPIO line has changed. It is raised on a thread of NurApi, which must not send commands.
+    /// </summary>
+    public event EventHandler<NurApi.IOChangeEventArgs> IoChanged
+    {
+        add => _api.IOChangeEvent += value;
+        remove => _api.IOChangeEvent -= value;
+    }
+
     public ReaderStatus Status => _status;
 
     /// <summary>

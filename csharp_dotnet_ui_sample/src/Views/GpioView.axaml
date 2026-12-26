@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:diagnostics="using:csharp_dotnet_ui_sample.Diagnostics"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             x:Class="csharp_dotnet_ui_sample.Views.GpioView"
+             x:DataType="vm:GpioViewModel">
+    <HeaderedContentControl Classes="card">
+        <HeaderedContentControl.Header>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="small" Command="{Binding RefreshCommand}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconSyncAlt}" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="GPIO" VerticalAlignment="Center" />
+            </DockPanel>
+        </HeaderedContentControl.Header>
+        <StackPanel Spacing="12">
+            <ItemsControl ItemsSource="{Binding Pins}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="diagnostics:GpioPin">
+                        <Grid ColumnDefinitions="130,130,60,*" MinHeight="28">
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="help" Text="{Binding TypeName}" VerticalAlignment="Center" />
+                            <Panel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="On" IsVisible="{Binding IsOn}" />
+                                <TextBlock Text="Off" IsVisible="{Binding !IsOn}" />
+                            </Panel>
+                            <Button Grid.Column="3" Classes="small" IsVisible="{Binding IsOutput}"
+                                    AutomationProperties.Name="{Binding Name, StringFormat='Switch {0}'}"
+                                    Command="{Binding $parent[UserControl].((vm:GpioViewModel)DataContext).SwitchCommand}"
+                                    CommandParameter="{Binding}">
+                                <Panel>
+                                    <TextBlock Text="Switch off" IsVisible="{Binding IsOn}" />
+                                    <TextBlock Text="Switch on" IsVisible="{Binding !IsOn}" />
+                                </Panel>
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="help" TextWrapping="Wrap"
+                       Text="Check what is wired to an output before you switch it. It stays so until the reader restarts." />
+            <TextBlock Classes="problem" Text="{Binding Problem}"
+                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </HeaderedContentControl>
+</UserControl>

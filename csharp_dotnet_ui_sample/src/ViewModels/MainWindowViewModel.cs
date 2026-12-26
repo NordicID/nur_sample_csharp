@@ -8,11 +8,14 @@ namespace csharp_dotnet_ui_sample.ViewModels;
 /// <summary>
 /// The values and commands of the main window.
 /// </summary>
-public partial class MainWindowViewModel(SidebarViewModel sidebar, InventoryViewModel inventory) : ObservableObject
+public partial class MainWindowViewModel(
+    SidebarViewModel sidebar, InventoryViewModel inventory, DiagnosticsViewModel diagnostics) : ObservableObject
 {
     public SidebarViewModel Sidebar { get; } = sidebar;
 
     public InventoryViewModel Inventory { get; } = inventory;
+
+    public DiagnosticsViewModel Diagnostics { get; } = diagnostics;
 
     /// <summary>
     /// True when the dark theme is on. It is false at first, because App.axaml starts with the light theme.

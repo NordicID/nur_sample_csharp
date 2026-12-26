@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.DiagnosticsView"
+             x:DataType="vm:DiagnosticsViewModel">
+    <Panel>
+        <TextBlock Classes="help" Text="Connect a reader to see its diagnostics."
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding Reader, Converter={x:Static ObjectConverters.IsNull}}" />
+
+        <ScrollViewer IsVisible="{Binding Reader, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Margin="16" Spacing="16">
+                <HeaderedContentControl Classes="card" Header="Quick actions">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Command="{Binding PingCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconStethoscope}" />
+                                <TextBlock Text="Ping" />
+                            </StackPanel>
+                        </Button>
+                        <Button Name="RestartButton" Classes="outline-danger">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconRedo}" />
+                                <TextBlock Text="Restart" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Classes="help" Text="{Binding Message}" VerticalAlignment="Center" />
+                        <TextBlock Classes="problem" Text="{Binding Problem}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <StackPanel Spacing="16">
+                        <HeaderedContentControl Classes="card" Header="System health"
+                                                IsVisible="{Binding Reader.HasHealthReport, FallbackValue=False}">
+                            <views:NamedValuesView ItemsSource="{Binding HealthValues}" />
+                        </HeaderedContentControl>
+                        <views:GpioView DataContext="{Binding Gpio}"
+                                        IsVisible="{Binding $parent[UserControl].((vm:DiagnosticsViewModel)DataContext).Reader.GpioCount, FallbackValue=False}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="16">
+                        <HeaderedContentControl Classes="card" Header="Device info">
+                            <views:NamedValuesView ItemsSource="{Binding DeviceValues}" />
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

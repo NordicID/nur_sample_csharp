@@ -11,8 +11,10 @@ namespace csharp_dotnet_ui_sample.Reader;
 /// <param name="Module">The type of the RFID module.</param>
 /// <param name="AntennaCount">The number of antennas and antenna connectors.</param>
 /// <param name="GpioCount">The number of input and output lines.</param>
+/// <param name="HasHealthReport">Whether it can tell its temperature and its errors.</param>
 public sealed record ReaderDetails(
-    string Name, string ModuleSerial, string Firmware, string Module, int AntennaCount, int GpioCount)
+    string Name, string ModuleSerial, string Firmware, string Module, int AntennaCount, int GpioCount,
+    bool HasHealthReport)
 {
     public static ReaderDetails Read(NurApi api)
     {
@@ -20,6 +22,6 @@ public sealed record ReaderDetails(
         NurApi.DeviceCapabilites capabilities = api.GetDeviceCaps();
         return new ReaderDetails(
             info.name, info.serial, info.GetVersionString(), capabilities.moduleType,
-            api.GetAntennaList().Count, capabilities.maxGPIO);
+            api.GetAntennaList().Count, capabilities.maxGPIO, capabilities.diagCommands);
     }
 }

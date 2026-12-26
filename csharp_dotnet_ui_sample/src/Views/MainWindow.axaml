@@ -58,9 +58,8 @@
             <TabItem Header="Inventory">
                 <views:InventoryView DataContext="{Binding Inventory}" />
             </TabItem>
-            <TabItem Header="Diagnostics">
-                <TextBlock Classes="help" Text="Connect a reader to see its diagnostics."
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <TabItem Header="Diagnostics" IsSelected="{Binding Diagnostics.IsOpen, Mode=OneWayToSource}">
+                <views:DiagnosticsView DataContext="{Binding Diagnostics}" />
             </TabItem>
             <TabItem Header="Event log">
                 <TextBlock Classes="help" Text="No lines to show."

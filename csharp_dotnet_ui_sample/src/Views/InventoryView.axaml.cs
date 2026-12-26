@@ -44,9 +44,10 @@ public partial class InventoryView : UserControl
     {
         if (TagTable.SelectedItem is TagRow row)
         {
-            // The commands for the tag would have to share the radio with the inventory.
-            ((InventoryViewModel)DataContext!).StopCommand.Execute(null);
-            new TagWindow { DataContext = row.Tag }.ShowDialog((Window)TopLevel.GetTopLevel(this)!);
+            var window = new TagWindow();
+            window.DataContext = ((InventoryViewModel)DataContext!).OpenTag(row.Tag,
+                (title, question, action) => ConfirmDialog.AskAsync(window, title, question, action));
+            window.ShowDialog((Window)TopLevel.GetTopLevel(this)!);
         }
     }
 }

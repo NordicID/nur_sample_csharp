@@ -55,6 +55,25 @@ public sealed class InventoryModel
         }
     }
 
+    /// <summary>
+    /// Forgets one tag. The statistics stay, because the tag was read.
+    /// </summary>
+    public void Remove(string epc)
+    {
+        lock (_lock)
+        {
+            if (!_indexes.Remove(epc, out int removed))
+            {
+                return;
+            }
+            _tags.RemoveAt(removed);
+            for (int i = removed; i < _tags.Count; i++)
+            {
+                _indexes[_tags[i].Identity.Epc] = i;
+            }
+        }
+    }
+
     /// <param name="fastId">Whether the reader uses FastID, see <see cref="TagIdentity"/>.</param>
     /// <param name="utcNow">The current time.</param>
     public void Start(bool fastId, DateTime utcNow)

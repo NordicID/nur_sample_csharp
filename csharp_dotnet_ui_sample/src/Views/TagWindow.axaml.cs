@@ -1,9 +1,10 @@
 using Avalonia.Controls;
+using csharp_dotnet_ui_sample.ViewModels;
 
 namespace csharp_dotnet_ui_sample.Views;
 
 /// <summary>
-/// Shows what the inventory has found out about one tag.
+/// The window of one tag. It identifies the tag when it opens.
 /// </summary>
 public partial class TagWindow : Window
 {
@@ -11,5 +12,15 @@ public partial class TagWindow : Window
     {
         InitializeComponent();
         CloseButton.Click += (_, _) => Close();
+        Opened += (_, _) => ViewModel.Identity.ReadCommand.Execute(null);
+    }
+
+    private TagWindowViewModel ViewModel => (TagWindowViewModel)DataContext!;
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        // A command for the tag ends soon, and its result can be important. The end of the application does not wait.
+        e.Cancel = ViewModel.Tag.IsBusy && e.CloseReason == WindowCloseReason.WindowClosing;
+        base.OnClosing(e);
     }
 }

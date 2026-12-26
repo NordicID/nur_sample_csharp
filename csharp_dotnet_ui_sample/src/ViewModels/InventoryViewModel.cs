@@ -121,6 +121,15 @@ public partial class InventoryViewModel : ObservableObject
         ? "No tags have been read. If there are tags near the reader, select Single to see if the antenna has a problem."
         : "Connect a reader to read tags.";
 
+    /// <summary>
+    /// Stops the inventory and creates the view model for the window of one tag.
+    /// </summary>
+    public TagWindowViewModel OpenTag(TagRecord tag, AskUser ask)
+    {
+        _service.Stop(); // the commands for the tag would have to share the radio with the inventory
+        return new TagWindowViewModel(_session, tag, ask, epcReplaced: RemoveTag);
+    }
+
     [RelayCommand(CanExecute = nameof(CanChangeSetup))]
     private void RunOnce()
     {
@@ -225,6 +234,12 @@ public partial class InventoryViewModel : ObservableObject
             await ReadSetupAsync(); // shows the value that the reader still has
             Problem = $"Changing the setting failed. {ReaderError.Describe(e)}";
         }
+    }
+
+    private void RemoveTag(string epc)
+    {
+        _model.Remove(epc);
+        Refresh();
     }
 
     private void Refresh()

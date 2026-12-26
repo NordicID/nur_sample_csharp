@@ -42,6 +42,21 @@ public class InventoryModelTest
     }
 
     [Fact]
+    public void ForgetsOneTag()
+    {
+        _model.Start(false, At(0));
+        _model.Add([Create(EpcA), Create(EpcB), Create(TidA)], 1, 0, 4, At(0.1));
+
+        _model.Remove(EpcA);
+        _model.Remove(EpcA); // it is not there any more
+        _model.Add([Create(EpcB), Create(TidA), Create(EpcA)], 1, 0, 4, At(0.2));
+
+        IReadOnlyList<TagRecord> tags = _model.Snapshot(At(0.2)).Tags;
+        Assert.Equal([EpcB, TidA, EpcA], tags.Select(tag => tag.Identity.Epc));
+        Assert.Equal([2, 2, 1], tags.Select(tag => tag.Reads));
+    }
+
+    [Fact]
     public void CalculatesTheSpeed()
     {
         _model.Start(false, At(0));

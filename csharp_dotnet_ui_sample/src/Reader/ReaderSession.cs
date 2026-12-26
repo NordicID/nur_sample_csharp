@@ -44,6 +44,24 @@ public sealed class ReaderSession : IDisposable
     /// </summary>
     public event Action<ReaderStatus>? StatusChanged;
 
+    /// <summary>
+    /// A result of a continuous inventory, with or without filters. It is raised on a thread of NurApi, which must not
+    /// send commands. The sender is the <see cref="NurApi"/> with the tags.
+    /// </summary>
+    public event EventHandler<NurApi.InventoryStreamEventArgs> InventoryResult
+    {
+        add
+        {
+            _api.InventoryStreamEvent += value;
+            _api.InventoryExEvent += value;
+        }
+        remove
+        {
+            _api.InventoryStreamEvent -= value;
+            _api.InventoryExEvent -= value;
+        }
+    }
+
     public ReaderStatus Status => _status;
 
     /// <summary>
@@ -119,6 +137,18 @@ public sealed class ReaderSession : IDisposable
         return _worker.StartNew(() => _status.State == ReaderState.Connected
             ? command(_api)
             : throw new InvalidOperationException("No reader is connected."));
+    }
+
+    /// <summary>
+    /// Runs a command without a result, in the same way as <see cref="RunAsync{T}"/>.
+    /// </summary>
+    public Task RunAsync(Action<NurApi> command)
+    {
+        return RunAsync(api =>
+        {
+            command(api);
+            return true;
+        });
     }
 
     /// <summary>

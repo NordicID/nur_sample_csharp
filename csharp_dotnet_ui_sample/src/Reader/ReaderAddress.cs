@@ -7,9 +7,12 @@ namespace csharp_dotnet_ui_sample.Reader;
 /// </summary>
 public sealed partial record ReaderAddress
 {
-    private const string Tcp = "tcp";
-    private const string Usb = "usb";
-    private const string Serial = "ser";
+    /// <summary>The scheme of a network reader.</summary>
+    public const string Tcp = "tcp";
+    /// <summary>The scheme of a reader on USB, which also has a serial port.</summary>
+    public const string Usb = "usb";
+    /// <summary>The scheme of a serial port. NurApi does not know if there is a reader.</summary>
+    public const string Serial = "ser";
 
     private ReaderAddress(Uri uri)
     {

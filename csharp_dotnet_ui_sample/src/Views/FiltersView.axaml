@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             xmlns:views="using:csharp_dotnet_ui_sample.Views"
+             x:Class="csharp_dotnet_ui_sample.Views.FiltersView"
+             x:DataType="vm:FiltersViewModel">
+    <StackPanel Spacing="8">
+        <TextBlock Classes="help" TextWrapping="Wrap"
+                   Text="Filters take effect when the next inventory starts. Without filters, all tags are read." />
+        <!-- Many filters must not push the table of the tags out of the window. -->
+        <ScrollViewer MaxHeight="160">
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox ItemsSource="{x:Static vm:FilterRow.Modes}" SelectedItem="{Binding Mode}" Width="100"
+                                      AutomationProperties.Name="Include or exclude" />
+                            <TextBlock Text="tags with" VerticalAlignment="Center" />
+                            <views:ChoiceBox ItemsSource="{x:Static vm:Choice.MemoryBanks}" SelectedValue="{Binding Bank}" Width="84"
+                                             AutomationProperties.Name="Memory bank" />
+                            <TextBlock Text="from bit" VerticalAlignment="Center" />
+                            <NumericUpDown Value="{Binding Address}" Minimum="0" Maximum="100000"
+                                           AutomationProperties.Name="Address in bits" />
+                            <TextBlock Text="equal to" VerticalAlignment="Center" />
+                            <TextBox Classes="mono" Text="{Binding Mask}" PlaceholderText="Mask, such as E280" Width="220"
+                                     AutomationProperties.Name="Mask in hexadecimal" />
+                            <Button Command="{Binding $parent[UserControl].((vm:FiltersViewModel)DataContext).RemoveCommand}"
+                                    CommandParameter="{Binding}" AutomationProperties.Name="Remove filter">
+                                <PathIcon Data="{StaticResource IconTimes}" />
+                            </Button>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <TextBlock Classes="problem" Text="{Binding Problem}"
+                   IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Command="{Binding AddCommand}">
+            <StackPanel>
+                <PathIcon Data="{StaticResource IconPlus}" />
+                <TextBlock Text="Add filter" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

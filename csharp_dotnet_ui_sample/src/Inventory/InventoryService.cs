@@ -36,7 +36,7 @@ public sealed class InventoryService
     /// <summary>
     /// The filters for the next inventory. Without any, all tags are read.
     /// </summary>
-    public IReadOnlyList<NurApi.InventoryExFilter> Filters { get; set; } = [];
+    public IReadOnlyList<TagFilter> Filters { get; set; } = [];
 
     /// <summary>
     /// Forgets the earlier tags and reads tags until <see cref="Stop"/>. Does nothing if that is already going on.
@@ -54,7 +54,7 @@ public sealed class InventoryService
             _model.Clear(DateTime.UtcNow);
             _model.Start(fastId, DateTime.UtcNow);
             _running = true;
-            _filtersInUse = [.. Filters];
+            _filtersInUse = TagFilter.ToNurFilters(Filters);
             StartStream(api);
             StatusChanged?.Invoke(new InventoryStatus(true));
         });
@@ -95,7 +95,7 @@ public sealed class InventoryService
                 return;
             }
             api.ClearTagsEx();
-            NurApi.InventoryExFilter[] filters = [.. Filters];
+            NurApi.InventoryExFilter[] filters = TagFilter.ToNurFilters(Filters);
             _model.Start(UsesFastId(api), DateTime.UtcNow);
             try
             {

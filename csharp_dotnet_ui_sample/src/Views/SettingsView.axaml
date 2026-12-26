@@ -17,6 +17,7 @@
                     </StackPanel>
                 </Button>
                 <TextBlock Classes="help" Text="{Binding Form.Summary}" VerticalAlignment="Center" />
+                <TextBlock Classes="help" Text="{Binding Filters.Summary}" VerticalAlignment="Center" />
             </StackPanel>
 
             <!-- Buttons -->
@@ -80,6 +81,9 @@
                             <views:ChoiceBox ItemsSource="{Binding SelectedAntennaChoices}" SelectedValue="{Binding Settings.SelectedAntenna}" Width="150" />
                         </HeaderedContentControl>
                     </WrapPanel>
+                </TabItem>
+                <TabItem Header="Filters">
+                    <views:FiltersView DataContext="{Binding Filters}" />
                 </TabItem>
                 <TabItem Header="Inventory read" IsVisible="{Binding Form.InventoryRead, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <WrapPanel Classes="page" DataContext="{Binding Form.InventoryRead}">

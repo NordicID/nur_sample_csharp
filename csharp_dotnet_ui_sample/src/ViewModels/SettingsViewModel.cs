@@ -22,9 +22,12 @@ public partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(ReaderSession session, InventoryService service)
     {
         _session = session;
+        Filters = new FiltersViewModel(service);
         session.StatusChanged += status => Dispatcher.UIThread.Post(() => ShowReaderStatus(status));
         service.StatusChanged += status => Dispatcher.UIThread.Post(() => IsInventoryRunning = status.Running);
     }
+
+    public FiltersViewModel Filters { get; }
 
     /// <summary>
     /// The settings of the connected reader, or null until they have been read.

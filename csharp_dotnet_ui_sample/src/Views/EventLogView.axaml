@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:eventLog="using:csharp_dotnet_ui_sample.EventLog"
+             xmlns:vm="using:csharp_dotnet_ui_sample.ViewModels"
+             x:Class="csharp_dotnet_ui_sample.Views.EventLogView"
+             x:DataType="vm:EventLogViewModel">
+    <DockPanel Margin="16" VerticalSpacing="12">
+        <DockPanel DockPanel.Dock="Top" HorizontalSpacing="16">
+            <Button DockPanel.Dock="Right" Command="{Binding ClearCommand}">
+                <StackPanel>
+                    <PathIcon Data="{StaticResource IconTrash}" />
+                    <TextBlock Text="Clear" />
+                </StackPanel>
+            </Button>
+            <TextBox DockPanel.Dock="Left" Width="240" PlaceholderText="Search" Text="{Binding SearchText}"
+                     AutomationProperties.Name="Search the log" />
+            <CheckBox Name="NewestBox" Content="Show the newest line" IsChecked="{Binding ShowsNewest}" />
+        </DockPanel>
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Types}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="16" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EventTypeFilter">
+                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsShown}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Panel>
+            <!-- The table cannot be sorted, because the order of the lines tells the order of the events. -->
+            <DataGrid Name="LineTable" ItemsSource="{Binding ShownLines}" IsReadOnly="True"
+                      CanUserReorderColumns="False" CanUserSortColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn x:DataType="eventLog:EventEntry" Header="Time" Width="110" Binding="{Binding Time, StringFormat=HH:mm:ss.fff}" />
+                    <DataGridTextColumn x:DataType="eventLog:EventEntry" Header="Type" Width="110" Binding="{Binding TypeName}" />
+                    <DataGridTextColumn x:DataType="eventLog:EventEntry" Header="Event" Width="*" Binding="{Binding Text}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Classes="help" Text="No lines to show." IsVisible="{Binding !ShownLines.Count}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+    </DockPanel>
+</UserControl>

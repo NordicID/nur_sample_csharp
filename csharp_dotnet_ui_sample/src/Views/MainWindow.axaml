@@ -62,8 +62,7 @@
                 <views:DiagnosticsView DataContext="{Binding Diagnostics}" />
             </TabItem>
             <TabItem Header="Event log">
-                <TextBlock Classes="help" Text="No lines to show."
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <views:EventLogView DataContext="{Binding EventLog}" />
             </TabItem>
         </TabControl>
     </DockPanel>

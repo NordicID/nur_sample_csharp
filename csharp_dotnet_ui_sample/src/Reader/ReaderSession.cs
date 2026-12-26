@@ -71,6 +71,15 @@ public sealed class ReaderSession : IDisposable
         remove => _api.IOChangeEvent -= value;
     }
 
+    /// <summary>
+    /// NurApi has logged a message. It is raised on any thread, and must not send commands.
+    /// </summary>
+    public event EventHandler<NurApi.LogEventArgs> NurApiLogged
+    {
+        add => _api.LogEvent += value;
+        remove => _api.LogEvent -= value;
+    }
+
     public ReaderStatus Status => _status;
 
     /// <summary>

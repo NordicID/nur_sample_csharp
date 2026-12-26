@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using csharp_dotnet_ui_sample.EventLog;
 using csharp_dotnet_ui_sample.Inventory;
 using csharp_dotnet_ui_sample.Reader;
 using csharp_dotnet_ui_sample.ViewModels;
@@ -36,7 +37,8 @@ public class App : Application
                     new SidebarViewModel(session, discovery),
                     new InventoryViewModel(
                         session, inventoryModel, inventoryService, new SettingsViewModel(session, inventoryService)),
-                    new DiagnosticsViewModel(session, inventoryService))
+                    new DiagnosticsViewModel(session, inventoryService),
+                    new EventLogViewModel(new EventWriter(session, inventoryService)))
             };
             desktop.Exit += (_, _) =>
             {

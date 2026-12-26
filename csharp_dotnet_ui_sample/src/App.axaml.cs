@@ -34,7 +34,8 @@ public class App : Application
             {
                 DataContext = new MainWindowViewModel(
                     new SidebarViewModel(session, discovery),
-                    new InventoryViewModel(session, inventoryModel, inventoryService))
+                    new InventoryViewModel(
+                        session, inventoryModel, inventoryService, new SettingsViewModel(session, inventoryService)))
             };
             desktop.Exit += (_, _) =>
             {

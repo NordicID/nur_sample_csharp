@@ -222,6 +222,36 @@
         <Setter Property="Foreground" Value="{DynamicResource FgPrimary}" />
     </Style>
 
+    <Style Selector="NumericUpDown">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="FormatString" Value="0" />
+        <Setter Property="Width" Value="110" />
+    </Style>
+    <Style Selector="ButtonSpinner /template/ RepeatButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <!-- A control with its name above it -->
+    <Style Selector="HeaderedContentControl.field">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="4">
+                    <!-- The target gives the control its name for screen readers. -->
+                    <Label Target="{Binding $parent[HeaderedContentControl].Content}" Padding="0">
+                        <TextBlock Classes="help" Text="{TemplateBinding Header}" />
+                    </Label>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <!-- A page of settings -->
+    <Style Selector="WrapPanel.page">
+        <Setter Property="ItemSpacing" Value="12" />
+        <Setter Property="LineSpacing" Value="12" />
+    </Style>
+
     <!-- Tables -->
 
     <Style Selector="DataGrid">

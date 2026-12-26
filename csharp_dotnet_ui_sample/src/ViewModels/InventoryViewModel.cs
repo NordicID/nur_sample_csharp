@@ -32,8 +32,10 @@ public partial class InventoryViewModel : ObservableObject
     /// </summary>
     private bool _showingSetup;
 
-    public InventoryViewModel(ReaderSession session, InventoryModel model, InventoryService service)
+    public InventoryViewModel(
+        ReaderSession session, InventoryModel model, InventoryService service, SettingsViewModel settings)
     {
+        Settings = settings;
         _session = session;
         _model = model;
         _service = service;
@@ -43,6 +45,8 @@ public partial class InventoryViewModel : ObservableObject
         session.StatusChanged += status => Dispatcher.UIThread.Post(() => ShowReaderStatus(status));
         service.StatusChanged += status => Dispatcher.UIThread.Post(() => ShowInventoryStatus(status));
     }
+
+    public SettingsViewModel Settings { get; }
 
     // The reader selects the value itself if it is 0.
     public static IReadOnlyList<Choice> QChoices { get; } = Numbers(15);

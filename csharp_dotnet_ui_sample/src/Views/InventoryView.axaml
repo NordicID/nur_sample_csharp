@@ -7,70 +7,53 @@
     <Grid ColumnDefinitions="*,250" ColumnSpacing="16" Margin="16">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12">
 
-            <!-- Controls -->
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
-                    <Button Command="{Binding RunOnceCommand}">
-                        <StackPanel>
-                            <PathIcon Data="{StaticResource IconBolt}" />
-                            <TextBlock Text="Single" />
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="primary" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}">
-                        <StackPanel>
-                            <PathIcon Data="{StaticResource IconPlay}" />
-                            <TextBlock Text="Start inventory" />
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="outline-danger" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}">
-                        <StackPanel>
-                            <PathIcon Data="{StaticResource IconStop}" />
-                            <TextBlock Text="Stop inventory" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding ClearCommand}">
-                        <StackPanel>
-                            <PathIcon Data="{StaticResource IconTrash}" />
-                            <TextBlock Text="Clear" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding CanChangeSetup}">
-                    <StackPanel.Styles>
-                        <Style Selector="ComboBox">
-                            <Setter Property="Width" Value="84" />
-                        </Style>
-                    </StackPanel.Styles>
-                    <StackPanel Spacing="4">
-                        <Label Target="QBox" Padding="0"><TextBlock Classes="help" Text="Q" /></Label>
-                        <ComboBox Name="QBox" ItemsSource="{x:Static vm:InventoryViewModel.QChoices}"
-                                  SelectedValue="{Binding Q}"
-                                  SelectedValueBinding="{Binding Value, DataType=vm:Choice}"
-                                  DisplayMemberBinding="{Binding Label, DataType=vm:Choice}" />
+            <StackPanel Spacing="12">
+                <views:SettingsView DataContext="{Binding Settings}" />
+
+                <!-- Controls -->
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                        <Button Command="{Binding RunOnceCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconBolt}" />
+                                <TextBlock Text="Single" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="primary" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconPlay}" />
+                                <TextBlock Text="Start inventory" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="outline-danger" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconStop}" />
+                                <TextBlock Text="Stop inventory" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ClearCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconTrash}" />
+                                <TextBlock Text="Clear" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                    <StackPanel Spacing="4">
-                        <Label Target="SessionBox" Padding="0"><TextBlock Classes="help" Text="Session" /></Label>
-                        <ComboBox Name="SessionBox" ItemsSource="{x:Static vm:InventoryViewModel.SessionChoices}"
-                                  SelectedValue="{Binding Session}"
-                                  SelectedValueBinding="{Binding Value, DataType=vm:Choice}"
-                                  DisplayMemberBinding="{Binding Label, DataType=vm:Choice}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding CanChangeSetup}">
+                        <HeaderedContentControl Classes="field" Header="Q">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.QChoices}" SelectedValue="{Binding Q}" Width="84" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Session">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.SessionChoices}" SelectedValue="{Binding Session}" Width="84" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Rounds">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.RoundsChoices}" SelectedValue="{Binding Rounds}" Width="84" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Classes="field" Header="Target">
+                            <views:ChoiceBox ItemsSource="{x:Static vm:InventoryViewModel.TargetChoices}" SelectedValue="{Binding Target}" Width="84" />
+                        </HeaderedContentControl>
                     </StackPanel>
-                    <StackPanel Spacing="4">
-                        <Label Target="RoundsBox" Padding="0"><TextBlock Classes="help" Text="Rounds" /></Label>
-                        <ComboBox Name="RoundsBox" ItemsSource="{x:Static vm:InventoryViewModel.RoundsChoices}"
-                                  SelectedValue="{Binding Rounds}"
-                                  SelectedValueBinding="{Binding Value, DataType=vm:Choice}"
-                                  DisplayMemberBinding="{Binding Label, DataType=vm:Choice}" />
-                    </StackPanel>
-                    <StackPanel Spacing="4">
-                        <Label Target="TargetBox" Padding="0"><TextBlock Classes="help" Text="Target" /></Label>
-                        <ComboBox Name="TargetBox" ItemsSource="{x:Static vm:InventoryViewModel.TargetChoices}"
-                                  SelectedValue="{Binding Target}"
-                                  SelectedValueBinding="{Binding Value, DataType=vm:Choice}"
-                                  DisplayMemberBinding="{Binding Label, DataType=vm:Choice}" />
-                    </StackPanel>
-                </StackPanel>
-            </DockPanel>
+                </DockPanel>
+            </StackPanel>
 
             <TextBlock Grid.Row="1" Classes="problem" Text="{Binding Problem}"
                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />

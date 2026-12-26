@@ -22,6 +22,28 @@ public static class Tid
         return bytes.Length >= FastIdBytes
             && bytes[0] == 0xE2 // every TID of a Gen2 tag starts with this
             && (bytes[1] & 0x80) != 0 // the TID goes on after the type
-            && bytes[4] >> 5 != 0; // the highest 3 bits have the length of the serial number, or 0 if there is none
+            && SerialNumberCode(bytes) != 0;
+    }
+
+    /// <summary>
+    /// Returns the TID up to the end of its serial number. What follows does not make it more unique. Without a serial
+    /// number, returns all of it.
+    /// </summary>
+    public static byte[] UniquePart(byte[] tid)
+    {
+        if (!HasSerialNumber(tid))
+        {
+            return tid;
+        }
+        int length = FastIdBytes + 2 * (SerialNumberCode(tid) - 1); // each step is one word more
+        return tid[..Math.Min(length, tid.Length)];
+    }
+
+    /// <summary>
+    /// The length of the serial number, in the highest 3 bits of a byte. 0 means that there is none.
+    /// </summary>
+    private static int SerialNumberCode(ReadOnlySpan<byte> bytes)
+    {
+        return bytes[4] >> 5;
     }
 }

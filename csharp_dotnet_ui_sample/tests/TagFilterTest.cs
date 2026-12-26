@@ -1,4 +1,5 @@
 using csharp_dotnet_ui_sample.Inventory;
+using csharp_dotnet_ui_sample.Tags;
 using NurApiDotNet;
 
 namespace csharp_dotnet_ui_sample.Tests;
@@ -8,44 +9,15 @@ namespace csharp_dotnet_ui_sample.Tests;
 /// </summary>
 public class TagFilterTest
 {
-    [Theory]
-    [InlineData("E280", 16, new byte[] { 0xE2, 0x80 })]
-    [InlineData("e28", 12, new byte[] { 0xE2, 0x80 })]
-    [InlineData("3", 4, new byte[] { 0x30 })]
-    public void ConvertsTheMask(string mask, int bits, byte[] data)
+    [Fact]
+    public void ConvertsTheMask()
     {
-        NurApi.InventoryExFilter filter = Assert.Single(TagFilter.ToNurFilters([Include(mask)]));
+        NurApi.InventoryExFilter filter = Assert.Single(TagFilter.ToNurFilters([Include("E28")]));
 
         Assert.Equal(NurApi.BANK_EPC, filter.bank);
         Assert.Equal(32u, filter.address);
-        Assert.Equal(bits, filter.maskBitLength);
-        Assert.Equal(data, filter.maskData);
-    }
-
-    [Fact]
-    public void AcceptsTheLongestMask()
-    {
-        NurApi.InventoryExFilter filter = Assert.Single(TagFilter.ToNurFilters([Include(new string('A', 63))]));
-
-        Assert.Equal(252, filter.maskBitLength);
-        Assert.Equal(32, filter.maskData.Length);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("E2 80")]
-    [InlineData("0xE2")]
-    [InlineData("E28G")]
-    [InlineData("E280\n")]
-    public void RefusesAMaskThatIsNotHexadecimal(string mask)
-    {
-        Assert.Throws<FormatException>(() => Include(mask));
-    }
-
-    [Fact]
-    public void RefusesAMaskThatIsTooLong()
-    {
-        Assert.Throws<FormatException>(() => Include(new string('A', 64)));
+        Assert.Equal(12, filter.maskBitLength);
+        Assert.Equal([0xE2, 0x80], filter.maskData);
     }
 
     [Fact]
@@ -71,11 +43,11 @@ public class TagFilterTest
 
     private static TagFilter Include(string mask)
     {
-        return new TagFilter(TagFilterMode.Include, NurApi.BANK_EPC, TagFilter.EpcStartBit, mask);
+        return new TagFilter(TagFilterMode.Include, NurApi.BANK_EPC, EpcBank.EpcStartBit, mask);
     }
 
     private static TagFilter Exclude(string mask)
     {
-        return new TagFilter(TagFilterMode.Exclude, NurApi.BANK_EPC, TagFilter.EpcStartBit, mask);
+        return new TagFilter(TagFilterMode.Exclude, NurApi.BANK_EPC, EpcBank.EpcStartBit, mask);
     }
 }

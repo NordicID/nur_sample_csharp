@@ -1,3 +1,4 @@
+using csharp_dotnet_ui_sample.Tags;
 using NurApiDotNet;
 
 namespace csharp_dotnet_ui_sample.Inventory;
@@ -7,39 +8,23 @@ namespace csharp_dotnet_ui_sample.Inventory;
 /// </summary>
 public sealed record TagFilter
 {
-    /// <summary>
-    /// Where the EPC starts in its bank, in bits. A checksum and the PC are before it.
-    /// </summary>
-    public const int EpcStartBit = 32;
-
-    private const int BitsPerDigit = 4;
-
-    /// <summary>
-    /// The reader takes at most 255 bits, which is 63 whole digits.
-    /// </summary>
-    private const int MaxDigits = 63;
-
     /// <param name="mode">What happens to the tags that match.</param>
     /// <param name="bank">One of the NurApi.BANK values, but not the bank of the passwords.</param>
-    /// <param name="address">Where the mask starts in the bank, in bits. See also <see cref="EpcStartBit"/>.</param>
+    /// <param name="address">Where the mask starts in the bank, in bits. See also <see cref="EpcBank"/>.</param>
     /// <param name="mask">The content to compare with, as hexadecimal digits.</param>
     /// <exception cref="FormatException">The mask is not valid. The message is for the user.</exception>
     public TagFilter(TagFilterMode mode, int bank, int address, string mask)
     {
-        if (mask.Length is 0 or > MaxDigits || !mask.All(char.IsAsciiHexDigit))
-        {
-            throw new FormatException($"The mask of a filter must have 1 to {MaxDigits} hexadecimal digits.");
-        }
         Mode = mode;
         Bank = bank;
         Address = address;
-        Mask = mask;
+        Mask = HexMask.Parse(mask);
     }
 
     public TagFilterMode Mode { get; }
     public int Bank { get; }
     public int Address { get; }
-    public string Mask { get; }
+    public HexMask Mask { get; }
 
     /// <summary>
     /// Converts the filters for the reader.
@@ -69,9 +54,8 @@ public sealed record TagFilter
             action = (byte)action,
             bank = (byte)Bank,
             address = (uint)Address,
-            maskBitLength = Mask.Length * BitsPerDigit,
-            // Bytes need an even number of digits. The reader compares only the bits of the mask itself.
-            maskData = Convert.FromHexString(Mask.Length % 2 == 0 ? Mask : Mask + "0")
+            maskBitLength = Mask.Bits,
+            maskData = Mask.Data
         };
     }
 }

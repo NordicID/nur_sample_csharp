@@ -20,18 +20,7 @@
             <SolidColorBrush x:Key="FgOnNavy" Color="#FFFFFF" />
             <SolidColorBrush x:Key="Danger" Color="#DC3545" />
             <SolidColorBrush x:Key="FgOnDanger" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="SuccessSoftBg" Color="#ECFDF5" />
-            <SolidColorBrush x:Key="SuccessSoftFg" Color="#065F46" />
-            <SolidColorBrush x:Key="SuccessSoftBd" Color="#A7F3D0" />
-            <SolidColorBrush x:Key="WarningSoftBg" Color="#FFFBEB" />
-            <SolidColorBrush x:Key="WarningSoftFg" Color="#92400E" />
-            <SolidColorBrush x:Key="WarningSoftBd" Color="#FDE68A" />
-            <SolidColorBrush x:Key="DangerSoftBg" Color="#FEF2F2" />
             <SolidColorBrush x:Key="DangerSoftFg" Color="#991B1B" />
-            <SolidColorBrush x:Key="DangerSoftBd" Color="#FECACA" />
-            <SolidColorBrush x:Key="InfoSoftBg" Color="#EFF6FF" />
-            <SolidColorBrush x:Key="InfoSoftFg" Color="#1E40AF" />
-            <SolidColorBrush x:Key="InfoSoftBd" Color="#BFDBFE" />
             <SolidColorBrush x:Key="ChartLine1" Color="#012169" />
             <SolidColorBrush x:Key="ChartLine2" Color="#C2410C" />
             <SolidColorBrush x:Key="ChartLine3" Color="#0F766E" />
@@ -52,18 +41,7 @@
             <SolidColorBrush x:Key="FgOnNavy" Color="#0A0C12" />
             <SolidColorBrush x:Key="Danger" Color="#EF4444" />
             <SolidColorBrush x:Key="FgOnDanger" Color="#0A0C12" />
-            <SolidColorBrush x:Key="SuccessSoftBg" Color="#0F2A1F" />
-            <SolidColorBrush x:Key="SuccessSoftFg" Color="#6EE7B7" />
-            <SolidColorBrush x:Key="SuccessSoftBd" Color="#1F4D3A" />
-            <SolidColorBrush x:Key="WarningSoftBg" Color="#2A1F0A" />
-            <SolidColorBrush x:Key="WarningSoftFg" Color="#FBBF24" />
-            <SolidColorBrush x:Key="WarningSoftBd" Color="#54401A" />
-            <SolidColorBrush x:Key="DangerSoftBg" Color="#2A1216" />
             <SolidColorBrush x:Key="DangerSoftFg" Color="#FCA5A5" />
-            <SolidColorBrush x:Key="DangerSoftBd" Color="#5A2329" />
-            <SolidColorBrush x:Key="InfoSoftBg" Color="#102036" />
-            <SolidColorBrush x:Key="InfoSoftFg" Color="#93C5FD" />
-            <SolidColorBrush x:Key="InfoSoftBd" Color="#1E3A5F" />
             <SolidColorBrush x:Key="ChartLine1" Color="#7AA0E8" />
             <SolidColorBrush x:Key="ChartLine2" Color="#FB923C" />
             <SolidColorBrush x:Key="ChartLine3" Color="#2DD4BF" />
